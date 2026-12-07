@@ -1,0 +1,23 @@
+import 'package:cinelog/features/movies/domain/movie_details.dart';
+import 'package:cinelog/features/movies/domain/movie_page.dart';
+
+/// Repository contract for TMDB movie data.
+abstract class MovieRepository {
+  /// Fetches trending movies of the week.
+  Future<MoviePage> trending();
+
+  /// Fetches popular movies for [page].
+  Future<MoviePage> popular(int page);
+
+  /// Fetches now playing movies for [page].
+  Future<MoviePage> nowPlaying(int page);
+
+  /// Fetches top rated movies for [page].
+  Future<MoviePage> topRated(int page);
+
+  /// Searches movies by [query] for [page].
+  Future<MoviePage> search(String query, int page);
+
+  /// Fetches movie details for [id].
+  Future<MovieDetails> details(int id);
+}

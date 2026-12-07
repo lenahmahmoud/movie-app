@@ -5,6 +5,7 @@ import 'package:cinelog/features/auth/presentation/login_screen.dart';
 import 'package:cinelog/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cinelog/features/auth/presentation/register_screen.dart';
 import 'package:cinelog/features/auth/presentation/splash_screen.dart';
+import 'package:cinelog/features/movies/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -45,7 +46,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => const PlaceholderScreen('Home'),
+                builder: (context, state) => const HomeScreen(),
               ),
             ],
           ),
@@ -216,9 +217,8 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 user.email,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: kCineLogMutedText),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: kCineLogMutedText),
               ),
               const SizedBox(height: 24),
             ],

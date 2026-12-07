@@ -1,8 +1,13 @@
 import 'package:cinelog/app.dart';
 import 'package:cinelog/core/router/app_router.dart';
-import 'package:cinelog/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cinelog/features/auth/domain/app_user.dart';
 import 'package:cinelog/features/auth/domain/auth_repository.dart';
+import 'package:cinelog/features/auth/presentation/providers/auth_providers.dart';
+import 'package:cinelog/features/movies/domain/movie.dart';
+import 'package:cinelog/features/movies/domain/movie_details.dart';
+import 'package:cinelog/features/movies/domain/movie_page.dart';
+import 'package:cinelog/features/movies/domain/movie_repository.dart';
+import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,7 +69,10 @@ void main() {
       expect(redirectFor(const AsyncData<AppUser?>(user), '/'), '/home');
       expect(redirectFor(const AsyncData<AppUser?>(user), '/splash'), '/home');
       expect(redirectFor(const AsyncData<AppUser?>(user), '/login'), '/home');
-      expect(redirectFor(const AsyncData<AppUser?>(user), '/register'), '/home');
+      expect(
+        redirectFor(const AsyncData<AppUser?>(user), '/register'),
+        '/home',
+      );
     });
 
     test('signed in stays on other routes', () {
@@ -112,20 +120,21 @@ void main() {
             tmdbReadTokenProvider.overrideWithValue('dummy-token'),
             authRepositoryProvider.overrideWithValue(
               _FakeAuthRepository(
-                AppUser(
+                const AppUser(
                   uid: 'uid-1',
                   email: 'ada@example.com',
                   displayName: 'Ada',
                 ),
               ),
             ),
+            movieRepositoryProvider.overrideWithValue(_FakeMovieRepository()),
           ],
           child: const CineLogApp(),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Home screen'), findsOneWidget);
+      expect(find.text('Trending This Week'), findsOneWidget);
     });
   });
 }
@@ -159,4 +168,52 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> deleteAccount() async {}
+}
+
+class _FakeMovieRepository implements MovieRepository {
+  const _FakeMovieRepository();
+
+  static const _movie = Movie(
+    id: 1,
+    title: 'Test Movie',
+    posterPath: null,
+    backdropPath: null,
+    overview: 'Overview',
+    releaseDate: '2024-01-01',
+    voteAverage: 7.5,
+  );
+
+  static const _page = MoviePage(items: [_movie], page: 1, totalPages: 1);
+
+  @override
+  Future<MoviePage> trending() async => _page;
+
+  @override
+  Future<MoviePage> popular(int page) async => _page;
+
+  @override
+  Future<MoviePage> nowPlaying(int page) async => _page;
+
+  @override
+  Future<MoviePage> topRated(int page) async => _page;
+
+  @override
+  Future<MoviePage> search(String query, int page) async => _page;
+
+  @override
+  Future<MovieDetails> details(int id) async => const MovieDetails(
+    id: 1,
+    title: 'Test Movie',
+    posterPath: null,
+    backdropPath: null,
+    overview: 'Overview',
+    releaseDate: '2024-01-01',
+    voteAverage: 7.5,
+    tagline: '',
+    runtime: 100,
+    voteCount: 10,
+    genres: [],
+    cast: [],
+    trailerKey: null,
+  );
 }

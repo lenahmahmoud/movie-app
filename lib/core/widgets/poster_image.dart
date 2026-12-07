@@ -15,34 +15,34 @@ class PosterImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = size?.width ?? double.infinity;
-    final height = size?.height ?? width * 1.5;
-
+    Widget image;
     if (path == null || path!.isEmpty) {
-      return _PosterPlaceholder(size: Size(width, height));
+      image = const _PosterPlaceholder();
+    } else {
+      final url =
+          '${Constants.tmdbImageBaseUrl}${Constants.imageSizeW185}$path';
+      image = CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        placeholder: (_, _) => const _PosterPlaceholder(),
+        errorWidget: (_, _, _) => const _PosterPlaceholder(),
+      );
     }
 
-    final url = '${Constants.tmdbImageBaseUrl}${Constants.imageSizeW185}$path';
-    return CachedNetworkImage(
-      imageUrl: url,
-      width: width,
-      height: height,
-      fit: BoxFit.cover,
-      placeholder: (_, _) => _PosterPlaceholder(size: Size(width, height)),
-      errorWidget: (_, _, _) => _PosterPlaceholder(size: Size(width, height)),
-    );
+    final child = AspectRatio(aspectRatio: 2 / 3, child: image);
+    if (size != null) {
+      return SizedBox(width: size!.width, height: size!.height, child: child);
+    }
+    return child;
   }
 }
 
 class _PosterPlaceholder extends StatelessWidget {
-  const _PosterPlaceholder({required this.size});
-  final Size size;
+  const _PosterPlaceholder();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size.width,
-      height: size.height,
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       alignment: Alignment.center,
       child: const Icon(Icons.movie, size: 48, color: kCineLogMutedText),
