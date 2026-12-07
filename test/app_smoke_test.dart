@@ -9,14 +9,16 @@ void main() {
     expect(find.text('CineLog'), findsOneWidget);
   });
 
-  testWidgets('CineLogApp shows missing token screen when token is empty',
-      (WidgetTester tester) async {
+  testWidgets('CineLogApp shows missing token screen when token is empty', (
+    WidgetTester tester,
+  ) async {
     // tmdbReadToken is not injected via --dart-define in tests, so it is empty.
     await tester.pumpWidget(const ProviderScope(child: CineLogApp()));
 
     expect(find.text('Missing TMDB token'), findsOneWidget);
     expect(
-        find.text('flutter run --dart-define-from-file=env.json'),
-        findsOneWidget);
+      find.text('flutter run --dart-define-from-file=env.json'),
+      findsOneWidget,
+    );
   });
 }
