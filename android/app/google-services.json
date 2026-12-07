@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "738598082955",
+    "project_id": "cinelog-7a01d",
+    "storage_bucket": "cinelog-7a01d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738598082955:android:b12f1a041acb40642a778e",
+        "android_client_info": {
+          "package_name": "com.example.cinelog"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCCszNRfIqezD2LVmdJocPoH2KurXvnyDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
