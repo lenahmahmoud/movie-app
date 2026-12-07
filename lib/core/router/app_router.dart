@@ -1,4 +1,3 @@
-import 'package:cinelog/core/theme/app_theme.dart';
 import 'package:cinelog/features/auth/domain/app_user.dart';
 import 'package:cinelog/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:cinelog/features/auth/presentation/login_screen.dart';
@@ -8,6 +7,7 @@ import 'package:cinelog/features/auth/presentation/splash_screen.dart';
 import 'package:cinelog/features/movies/presentation/screens/home_screen.dart';
 import 'package:cinelog/features/movies/presentation/screens/movie_details_screen.dart';
 import 'package:cinelog/features/movies/presentation/screens/search_screen.dart';
+import 'package:cinelog/features/watchlist/presentation/screens/watchlist_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -64,8 +64,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/watchlist',
-                builder: (context, state) =>
-                    const PlaceholderScreen('Watchlist'),
+                builder: (context, state) => const WatchlistScreen(),
               ),
             ],
           ),
@@ -220,7 +219,7 @@ class ProfileScreen extends ConsumerWidget {
               Text(
                 user.email,
                 style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: kCineLogMutedText),
+                    ?.copyWith(color: Theme.of(context).hintColor),
               ),
               const SizedBox(height: 24),
             ],

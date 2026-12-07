@@ -18,6 +18,24 @@ const Color kCineLogGold = Color(0xFFFBBF24);
 /// Muted/secondary text color.
 const Color kCineLogMutedText = Color(0xFF9CA3AF);
 
+/// Dark theme background color.
+const Color kCineLogDarkBackground = Color(0xFF0B1120);
+
+/// Dark theme surface/card color.
+const Color kCineLogDarkSurface = Color(0xFF151F32);
+
+/// Dark theme elevated surface color.
+const Color kCineLogDarkElevated = Color(0xFF1E2D45);
+
+/// Dark theme primary accent color.
+const Color kCineLogDarkAccent = Color(0xFF3B82F6);
+
+/// Dark theme primary text color.
+const Color kCineLogDarkPrimaryText = Color(0xFFF8FAFC);
+
+/// Dark theme muted text color.
+const Color kCineLogDarkMutedText = Color(0xFF94A3B8);
+
 /// Light-theme background.
 const Color kCineLogLightBackground = Color(0xFFF9FAFB);
 
@@ -31,27 +49,27 @@ const Color kCineLogLightPrimaryText = Color(0xFF111827);
 ThemeData darkTheme() {
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: kCineLogPurple,
+        seedColor: kCineLogDarkAccent,
         brightness: Brightness.dark,
       ).copyWith(
-        primary: kCineLogPurple,
-        onPrimary: kCineLogPrimaryText,
-        secondary: kCineLogPurple,
-        onSecondary: kCineLogPrimaryText,
-        surface: kCineLogSurface,
-        onSurface: kCineLogPrimaryText,
+        primary: kCineLogDarkAccent,
+        onPrimary: Colors.white,
+        secondary: kCineLogDarkAccent,
+        onSecondary: Colors.white,
+        surface: kCineLogDarkSurface,
+        onSurface: kCineLogDarkPrimaryText,
         error: const Color(0xFFF87171),
-        onError: kCineLogPrimaryText,
+        onError: kCineLogDarkPrimaryText,
       );
 
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: scheme,
-    scaffoldBackgroundColor: kCineLogMidnight,
-    canvasColor: kCineLogMidnight,
+    scaffoldBackgroundColor: kCineLogDarkBackground,
+    canvasColor: kCineLogDarkBackground,
     cardTheme: const CardThemeData(
-      color: kCineLogSurface,
+      color: kCineLogDarkSurface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -59,23 +77,23 @@ ThemeData darkTheme() {
       elevation: 0,
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: kCineLogMidnight,
-      foregroundColor: kCineLogPrimaryText,
+      backgroundColor: kCineLogDarkBackground,
+      foregroundColor: kCineLogDarkPrimaryText,
       surfaceTintColor: Colors.transparent,
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: kCineLogSurface,
-      indicatorColor: kCineLogPurple,
+      backgroundColor: kCineLogDarkElevated,
+      indicatorColor: kCineLogDarkAccent,
       iconTheme: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return IconThemeData(
-          color: selected ? kCineLogPrimaryText : kCineLogMutedText,
+          color: selected ? Colors.white : kCineLogDarkMutedText,
         );
       }),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return TextStyle(
-          color: selected ? kCineLogPrimaryText : kCineLogMutedText,
+          color: selected ? kCineLogDarkPrimaryText : kCineLogDarkMutedText,
           fontSize: 12,
           fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
         );
@@ -83,27 +101,27 @@ ThemeData darkTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: kCineLogSurface,
-      labelStyle: const TextStyle(color: kCineLogMutedText),
-      hintStyle: const TextStyle(color: kCineLogMutedText),
+      fillColor: kCineLogDarkSurface,
+      labelStyle: const TextStyle(color: kCineLogDarkMutedText),
+      hintStyle: const TextStyle(color: kCineLogDarkMutedText),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: kCineLogMutedText.withValues(alpha: 0.4)),
+        borderSide: BorderSide(color: kCineLogDarkMutedText.withValues(alpha: 0.4)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: kCineLogMutedText.withValues(alpha: 0.4)),
+        borderSide: BorderSide(color: kCineLogDarkMutedText.withValues(alpha: 0.4)),
       ),
       focusedBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: kCineLogPurple, width: 1.5),
+        borderSide: BorderSide(color: kCineLogDarkAccent, width: 1.5),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: kCineLogPurple,
-        foregroundColor: kCineLogPrimaryText,
+        backgroundColor: kCineLogDarkAccent,
+        foregroundColor: Colors.white,
         minimumSize: const Size(48, 48),
         tapTargetSize: MaterialTapTargetSize.padded,
         shape: const RoundedRectangleBorder(
@@ -112,27 +130,27 @@ ThemeData darkTheme() {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: kCineLogPurple),
+      style: TextButton.styleFrom(foregroundColor: kCineLogDarkAccent),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: kCineLogPurple,
-        side: const BorderSide(color: kCineLogPurple),
+        foregroundColor: kCineLogDarkAccent,
+        side: const BorderSide(color: kCineLogDarkAccent),
         minimumSize: const Size(48, 48),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: kCineLogPrimaryText,
+        foregroundColor: kCineLogDarkPrimaryText,
         minimumSize: const Size(48, 48),
       ),
     ),
     textTheme: ThemeData(brightness: Brightness.dark).textTheme.apply(
-      bodyColor: kCineLogPrimaryText,
-      displayColor: kCineLogPrimaryText,
+      bodyColor: kCineLogDarkPrimaryText,
+      displayColor: kCineLogDarkPrimaryText,
     ),
-    dividerColor: kCineLogMutedText.withValues(alpha: 0.2),
-    hintColor: kCineLogMutedText,
+    dividerColor: kCineLogDarkMutedText.withValues(alpha: 0.2),
+    hintColor: kCineLogDarkMutedText,
   );
 }
 

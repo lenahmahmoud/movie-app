@@ -1,4 +1,3 @@
-import 'package:cinelog/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Displays an empty state with an icon, title, optional subtitle and action.
@@ -22,7 +21,7 @@ class EmptyView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 64, color: kCineLogMutedText),
+          Icon(icon, size: 64, color: Theme.of(context).hintColor),
           const SizedBox(height: 16),
           Text(
             title,
@@ -36,7 +35,7 @@ class EmptyView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: kCineLogMutedText),
+              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).hintColor),
             ),
           ],
           if (action != null) ...[const SizedBox(height: 16), action!],

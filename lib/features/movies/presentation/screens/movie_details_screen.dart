@@ -8,6 +8,9 @@ import 'package:cinelog/core/widgets/rating_stars.dart';
 import 'package:cinelog/features/movies/domain/cast_member.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
+import 'package:cinelog/features/movies/domain/movie.dart';
+import 'package:cinelog/features/watchlist/domain/watchlist_item.dart';
+import 'package:cinelog/features/watchlist/presentation/providers/watchlist_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -61,10 +64,10 @@ class _MovieNotFoundScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.movie_filter_outlined,
                 size: 64,
-                color: kCineLogMutedText,
+                color: Theme.of(context).hintColor,
               ),
               const SizedBox(height: 16),
               Text(
@@ -76,7 +79,7 @@ class _MovieNotFoundScreen extends StatelessWidget {
                 'The movie you are looking for could not be found.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: kCineLogMutedText),
+                    ?.copyWith(color: Theme.of(context).hintColor),
               ),
               const SizedBox(height: 16),
               FilledButton(
@@ -130,7 +133,7 @@ class _MovieDetailsBodyState extends State<_MovieDetailsBody> {
                   const SizedBox(height: 24),
                   const _CommunityPlaceholder(),
                   const SizedBox(height: 16),
-                  const _WatchlistPlaceholder(),
+                  _WatchlistActionArea(movie: movie),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -179,10 +182,10 @@ class _BackdropAppBar extends StatelessWidget {
                 imageUrl: imageUrl,
                 fit: BoxFit.cover,
                 placeholder: (_, _) => Container(color: kCineLogSurface),
-                errorWidget: (_, _, _) => _backdropFallback(),
+                errorWidget: (_, _, _) => _backdropFallback(context),
               )
             else
-              _backdropFallback(),
+              _backdropFallback(context),
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -218,11 +221,11 @@ class _BackdropAppBar extends StatelessWidget {
     );
   }
 
-  Widget _backdropFallback() {
+  Widget _backdropFallback(BuildContext context) {
     return Container(
       color: kCineLogSurface,
       alignment: Alignment.center,
-      child: const Icon(Icons.movie, size: 72, color: kCineLogMutedText),
+      child: Icon(Icons.movie, size: 72, color: Theme.of(context).hintColor),
     );
   }
 }
@@ -264,7 +267,7 @@ class _MainInfo extends StatelessWidget {
                 Text(
                   metaParts.join(' • '),
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: kCineLogMutedText,
+                    color: Theme.of(context).hintColor,
                   ),
                 ),
               ],
@@ -283,7 +286,7 @@ class _MainInfo extends StatelessWidget {
               Text(
                 '${movie.voteCount} votes',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: kCineLogMutedText,
+                  color: Theme.of(context).hintColor,
                 ),
               ),
               if (movie.tagline.trim().isNotEmpty) ...[
@@ -291,7 +294,7 @@ class _MainInfo extends StatelessWidget {
                 Text(
                   movie.tagline,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: kCineLogMutedText,
+                    color: Theme.of(context).hintColor,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -326,7 +329,7 @@ class _Poster extends StatelessWidget {
         child: Container(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
-          child: const Icon(Icons.movie, color: kCineLogMutedText, size: 40),
+          child: Icon(Icons.movie, color: Theme.of(context).hintColor, size: 40),
         ),
       );
     }
@@ -342,7 +345,7 @@ class _Poster extends StatelessWidget {
         errorWidget: (_, _, _) => Container(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
-          child: const Icon(Icons.movie, color: kCineLogMutedText, size: 40),
+          child: Icon(Icons.movie, color: Theme.of(context).hintColor, size: 40),
         ),
       ),
     );
@@ -372,7 +375,7 @@ class _OverviewSection extends StatelessWidget {
           Text(
             'No overview available.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: kCineLogMutedText,
+              color: Theme.of(context).hintColor,
             ),
           )
         else ...[
@@ -409,7 +412,7 @@ class _CastSection extends StatelessWidget {
           Text(
             'No cast information available.',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: kCineLogMutedText,
+              color: Theme.of(context).hintColor,
             ),
           )
         else
@@ -456,7 +459,7 @@ class _CastCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: kCineLogMutedText,
+              color: Theme.of(context).hintColor,
             ),
           ),
         ],
@@ -572,13 +575,13 @@ class _CommunityPlaceholder extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Icon(Icons.forum_outlined, color: kCineLogMutedText),
+                Icon(Icons.forum_outlined, color: Theme.of(context).hintColor),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Reviews and community features are coming in a future update.',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: kCineLogMutedText,
+                      color: Theme.of(context).hintColor,
                     ),
                   ),
                 ),
@@ -591,38 +594,161 @@ class _CommunityPlaceholder extends StatelessWidget {
   }
 }
 
-class _WatchlistPlaceholder extends StatelessWidget {
-  const _WatchlistPlaceholder();
+class _WatchlistActionArea extends ConsumerWidget {
+  const _WatchlistActionArea({required this.movie});
+  final MovieDetails movie;
+
+  Movie get _asMovie => Movie(
+    id: movie.id,
+    title: movie.title,
+    posterPath: movie.posterPath,
+    backdropPath: movie.backdropPath,
+    overview: movie.overview,
+    releaseDate: movie.releaseDate,
+    voteAverage: movie.voteAverage,
+  );
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final itemAsync = ref.watch(watchlistItemProvider(movie.id));
+    final actionState = ref.watch(watchlistActionsProvider);
+    final isLoading = actionState.isLoading;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Watchlist', style: theme.textTheme.titleLarge),
+        Text('Watchlist', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                const Icon(Icons.bookmark_border, color: kCineLogMutedText),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Watchlist actions will be available in a future update.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: kCineLogMutedText,
+        itemAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: LinearProgressIndicator(),
+          ),
+          error: (e, _) => Text(
+            e is AppException ? e.message : 'Something went wrong.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          data: (item) {
+            if (item == null) {
+              return SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  key: const Key('watchlist-add'),
+                  onPressed: isLoading ? null : () => _add(context, ref),
+                  icon: isLoading
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.bookmark_add_outlined),
+                  label: const Text('Add to watchlist'),
+                ),
+              );
+            }
+
+            if (item.status == WatchStatus.planned) {
+              return Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      key: const Key('watchlist-mark-watched'),
+                      onPressed: isLoading ? null : () => _setWatched(context, ref),
+                      icon: isLoading
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.check_circle_outline),
+                      label: const Text('Mark as watched'),
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  OutlinedButton.icon(
+                    key: const Key('watchlist-remove'),
+                    onPressed: isLoading ? null : () => _remove(context, ref, item),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Remove'),
+                  ),
+                ],
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    key: const Key('watchlist-watched'),
+                    onPressed: isLoading ? null : () => _setPlanned(context, ref),
+                    icon: isLoading
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.check_circle),
+                    label: const Text('Watched'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  key: const Key('watchlist-remove-watched'),
+                  onPressed: isLoading ? null : () => _remove(context, ref, item),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Remove'),
                 ),
               ],
-            ),
-          ),
+            );
+          },
         ),
       ],
     );
+  }
+
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    await ref.read(watchlistActionsProvider.notifier).add(_asMovie);
+    if (!context.mounted) return;
+    _showResult(context, ref, success: 'Added to watchlist');
+  }
+
+  Future<void> _setWatched(BuildContext context, WidgetRef ref) async {
+    await ref.read(watchlistActionsProvider.notifier).setWatched(movie.id);
+    if (!context.mounted) return;
+    _showResult(context, ref, success: 'Marked as watched');
+  }
+
+  Future<void> _setPlanned(BuildContext context, WidgetRef ref) async {
+    await ref.read(watchlistActionsProvider.notifier).setPlanned(movie.id);
+    if (!context.mounted) return;
+    _showResult(context, ref, success: 'Moved to planned');
+  }
+
+  Future<void> _remove(BuildContext context, WidgetRef ref, WatchlistItem item) async {
+    final original = item;
+    await ref.read(watchlistActionsProvider.notifier).remove(movie.id);
+    if (!context.mounted) return;
+    final state = ref.read(watchlistActionsProvider);
+    if (state.hasError) {
+      _showResult(context, ref, success: '');
+      return;
+    }
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Removed from watchlist'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            ref.read(watchlistActionsProvider.notifier).restore(original);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _showResult(BuildContext context, WidgetRef ref, {required String success}) {
+    final state = ref.read(watchlistActionsProvider);
+    if (!context.mounted) return;
+    if (state.hasError) {
+      final err = state.error;
+      final msg = err is AppException ? err.message : 'Something went wrong.';
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return;
+    }
+    if (success.isNotEmpty) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success)));
+    }
   }
 }
 

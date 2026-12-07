@@ -1,12 +1,18 @@
 import 'dart:async';
 
 import 'package:cinelog/core/errors/app_exception.dart';
+import 'package:cinelog/features/auth/domain/app_user.dart';
+import 'package:cinelog/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cinelog/features/movies/domain/cast_member.dart';
+import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/domain/movie_repository.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
 import 'package:cinelog/features/movies/presentation/screens/movie_details_screen.dart';
+import 'package:cinelog/features/watchlist/domain/watchlist_item.dart';
+import 'package:cinelog/features/watchlist/domain/watchlist_repository.dart';
+import 'package:cinelog/features/watchlist/presentation/providers/watchlist_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,20 +30,30 @@ class _FakeRepo implements MovieRepository {
   }
 
   @override
-  Future<MoviePage> trending() async =>
-      const MoviePage(items: [], page: 1, totalPages: 1);
+  Future<MoviePage> trending() async => const MoviePage(items: [], page: 1, totalPages: 1);
   @override
-  Future<MoviePage> popular(int page) async =>
-      const MoviePage(items: [], page: 1, totalPages: 1);
+  Future<MoviePage> popular(int page) async => const MoviePage(items: [], page: 1, totalPages: 1);
   @override
-  Future<MoviePage> nowPlaying(int page) async =>
-      const MoviePage(items: [], page: 1, totalPages: 1);
+  Future<MoviePage> nowPlaying(int page) async => const MoviePage(items: [], page: 1, totalPages: 1);
   @override
-  Future<MoviePage> topRated(int page) async =>
-      const MoviePage(items: [], page: 1, totalPages: 1);
+  Future<MoviePage> topRated(int page) async => const MoviePage(items: [], page: 1, totalPages: 1);
   @override
-  Future<MoviePage> search(String query, int page) async =>
-      const MoviePage(items: [], page: 1, totalPages: 1);
+  Future<MoviePage> search(String query, int page) async => const MoviePage(items: [], page: 1, totalPages: 1);
+}
+
+class _FakeWatchlistRepo implements WatchlistRepository {
+  @override
+  Stream<List<WatchlistItem>> watch(String uid) => Stream.value(const []);
+  @override
+  Stream<WatchlistItem?> watchOne(String uid, int movieId) => Stream.value(null);
+  @override
+  Future<void> add(String uid, Movie movie) async {}
+  @override
+  Future<void> setStatus(String uid, int movieId, WatchStatus status) async {}
+  @override
+  Future<void> remove(String uid, int movieId) async {}
+  @override
+  Future<void> restore(String uid, WatchlistItem item) async {}
 }
 
 MovieDetails _details({
@@ -71,18 +87,16 @@ Widget _app(_FakeRepo repo) {
   final router = GoRouter(
     initialLocation: '/movie/1',
     routes: [
-      GoRoute(
-        path: '/movie/:id',
-        builder: (_, _) => const MovieDetailsScreen(movieId: 1),
-      ),
-      GoRoute(
-        path: '/home',
-        builder: (_, _) => const Scaffold(body: Text('Home')),
-      ),
+      GoRoute(path: '/movie/:id', builder: (_, _) => const MovieDetailsScreen(movieId: 1)),
+      GoRoute(path: '/home', builder: (_, _) => const Scaffold(body: Text('Home'))),
     ],
   );
   return ProviderScope(
-    overrides: [movieRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      movieRepositoryProvider.overrideWithValue(repo),
+      watchlistRepositoryProvider.overrideWithValue(_FakeWatchlistRepo()),
+      authStateProvider.overrideWith((ref) => Stream.value(const AppUser(uid: 'u1', email: 'a@a.com', displayName: 'A'))),
+    ],
     child: MaterialApp.router(routerConfig: router),
   );
 }
@@ -103,6 +117,8 @@ void main() {
       ProviderScope(
         overrides: [
           movieDetailsProvider(1).overrideWith((ref) => completer.future),
+          watchlistRepositoryProvider.overrideWithValue(_FakeWatchlistRepo()),
+          authStateProvider.overrideWith((ref) => Stream.value(const AppUser(uid: 'u1', email: 'a@a.com', displayName: 'A'))),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
@@ -113,27 +129,16 @@ void main() {
   });
 
   testWidgets('shows error state and retry', (tester) async {
-    final repo = _FakeRepo(
-      detailsError: const NetworkException(
-        'A network error occurred. Check your connection.',
-      ),
-    );
+    final repo = _FakeRepo(detailsError: const NetworkException('A network error occurred. Check your connection.'));
     await tester.pumpWidget(_app(repo));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('A network error occurred. Check your connection.'),
-      findsOneWidget,
-    );
+    expect(find.text('A network error occurred. Check your connection.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('shows not found screen on 404', (tester) async {
-    final repo = _FakeRepo(
-      detailsError: const NotFoundException(
-        'The requested item was not found.',
-      ),
-    );
+    final repo = _FakeRepo(detailsError: const NotFoundException('The requested item was not found.'));
     await tester.pumpWidget(_app(repo));
     await tester.pumpAndSettle();
 
@@ -141,53 +146,29 @@ void main() {
     expect(find.text('Back'), findsOneWidget);
   });
 
-  testWidgets(
-    'renders details with missing poster/backdrop/cast/tagline/overview/trailer',
-    (tester) async {
-      final repo = _FakeRepo(
-        detailsResult: _details(
-          posterPath: null,
-          backdropPath: null,
-          tagline: '',
-          overview: '',
-          cast: const [],
-          trailerKey: null,
-        ),
-      );
-      await tester.pumpWidget(_app(repo));
-      await tester.pumpAndSettle();
+  testWidgets('renders details with missing poster/backdrop/cast/tagline/overview/trailer', (tester) async {
+    final repo = _FakeRepo(detailsResult: _details(posterPath: null, backdropPath: null, tagline: '', overview: '', cast: const [], trailerKey: null));
+    await tester.pumpWidget(_app(repo));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Inception'), findsWidgets);
-      expect(find.text('No overview available.'), findsOneWidget);
-      expect(find.text('No cast information available.'), findsOneWidget);
-      expect(find.text('Watch trailer'), findsNothing);
-      expect(find.byIcon(Icons.movie), findsWidgets); // fallbacks
-    },
-  );
+    expect(find.text('Inception'), findsWidgets);
+    expect(find.text('No overview available.'), findsOneWidget);
+    expect(find.text('No cast information available.'), findsOneWidget);
+    expect(find.text('Watch trailer'), findsNothing);
+    expect(find.byIcon(Icons.movie), findsWidgets);
+  });
 
-  testWidgets(
-    'renders cast with initials fallback and hides no-trailer button only when missing',
-    (tester) async {
-      final repo = _FakeRepo(
-        detailsResult: _details(
-          cast: const [
-            CastMember(
-              id: 1,
-              name: 'Leonardo DiCaprio',
-              character: 'Cobb',
-              profilePath: null,
-            ),
-          ],
-          trailerKey: 'abc123',
-        ),
-      );
-      await tester.pumpWidget(_app(repo));
-      await tester.pumpAndSettle();
+  testWidgets('renders cast with initials fallback and trailer button', (tester) async {
+    final repo = _FakeRepo(detailsResult: _details(
+      cast: const [CastMember(id: 1, name: 'Leonardo DiCaprio', character: 'Cobb', profilePath: null)],
+      trailerKey: 'abc123',
+    ));
+    await tester.pumpWidget(_app(repo));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Leonardo DiCaprio'), findsOneWidget);
-      expect(find.text('Cobb'), findsOneWidget);
-      expect(find.text('LD'), findsOneWidget); // initials fallback
-      expect(find.text('Watch trailer'), findsOneWidget);
-    },
-  );
+    expect(find.text('Leonardo DiCaprio'), findsOneWidget);
+    expect(find.text('Cobb'), findsOneWidget);
+    expect(find.text('LD'), findsOneWidget);
+    expect(find.text('Watch trailer'), findsOneWidget);
+  });
 }

@@ -164,7 +164,7 @@ class _HeroBannerCard extends StatelessWidget {
                       Text(
                         'Featured',
                         style: textTheme.labelLarge?.copyWith(
-                          color: kCineLogPurple,
+                          color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -221,7 +221,7 @@ class _BackdropFallback extends StatelessWidget {
     return Container(
       color: kCineLogSurface,
       alignment: Alignment.center,
-      child: const Icon(Icons.movie, size: 64, color: kCineLogMutedText),
+      child: Icon(Icons.movie, size: 64, color: Theme.of(context).hintColor),
     );
   }
 }

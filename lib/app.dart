@@ -59,7 +59,7 @@ class MissingTokenScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final mutedStyle = Theme.of(
       context,
-    ).textTheme.bodyMedium?.copyWith(color: kCineLogMutedText);
+    ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).hintColor);
     return Scaffold(
       appBar: AppBar(title: const Text('CineLog')),
       body: Center(

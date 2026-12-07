@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinelog/core/constants.dart';
-import 'package:cinelog/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// A TMDB poster image with a fixed 2:3 aspect ratio.
@@ -45,7 +44,7 @@ class _PosterPlaceholder extends StatelessWidget {
     return Container(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       alignment: Alignment.center,
-      child: const Icon(Icons.movie, size: 48, color: kCineLogMutedText),
+      child: Icon(Icons.movie, size: 48, color: Theme.of(context).hintColor),
     );
   }
 }

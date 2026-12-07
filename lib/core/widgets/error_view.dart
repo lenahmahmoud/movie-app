@@ -1,4 +1,3 @@
-import 'package:cinelog/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Displays an error message with an optional retry action.
@@ -14,7 +13,7 @@ class ErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.error_outline, size: 48, color: kCineLogMutedText),
+          Icon(Icons.error_outline, size: 48, color: Theme.of(context).hintColor),
           const SizedBox(height: 16),
           Text(
             message,
