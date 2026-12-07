@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function validName(s) { return s is string && s.size() >= 2 && s.size() <= 40; }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isOwner(uid)
+        && validName(request.resource.data.displayName)
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 160;
+      allow update: if isOwner(uid)
+        && validName(request.resource.data.displayName)
+        && request.resource.data.bio.size() <= 160
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(uid);
+
+      match /watchlist/{movieId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && reviewId == string(request.resource.data.movieId) + '_' + request.auth.uid
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 0.5 && request.resource.data.rating <= 5.0
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 2000;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.movieId == resource.data.movieId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.rating >= 0.5 && request.resource.data.rating <= 5.0
+        && request.resource.data.text.size() <= 2000;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

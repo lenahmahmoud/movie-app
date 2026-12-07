@@ -48,3 +48,11 @@ app.*.map.json
 .widget_preview/
 
 env.json
+
+# Firebase
+firebase-debug.log
+.firebase/
+
+# Signing
+*.keystore
+android/key.properties
