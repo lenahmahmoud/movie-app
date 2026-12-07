@@ -1,6 +1,7 @@
 import 'package:cinelog/core/network/dio_client.dart';
 import 'package:cinelog/features/movies/data/movie_repository_impl.dart';
 import 'package:cinelog/features/movies/data/tmdb_api.dart';
+import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/domain/movie_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,4 +30,12 @@ final nowPlayingProvider = FutureProvider<MoviePage>((ref) {
 /// Fetches top rated movies (page 1) for the Home screen.
 final topRatedProvider = FutureProvider<MoviePage>((ref) {
   return ref.watch(movieRepositoryProvider).topRated(1);
+});
+
+/// Fetches TMDB movie details by id.
+final movieDetailsProvider = FutureProvider.family<MovieDetails, int>((
+  ref,
+  id,
+) {
+  return ref.watch(movieRepositoryProvider).details(id);
 });

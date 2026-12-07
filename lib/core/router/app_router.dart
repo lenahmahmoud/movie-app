@@ -6,6 +6,8 @@ import 'package:cinelog/features/auth/presentation/providers/auth_providers.dart
 import 'package:cinelog/features/auth/presentation/register_screen.dart';
 import 'package:cinelog/features/auth/presentation/splash_screen.dart';
 import 'package:cinelog/features/movies/presentation/screens/home_screen.dart';
+import 'package:cinelog/features/movies/presentation/screens/movie_details_screen.dart';
+import 'package:cinelog/features/movies/presentation/screens/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,7 +56,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/search',
-                builder: (context, state) => const PlaceholderScreen('Search'),
+                builder: (context, state) => const SearchScreen(),
               ),
             ],
           ),
@@ -91,9 +93,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
-            return const NotFoundScreen();
+            return const NotFoundScreen(message: 'Movie not found');
           }
-          return PlaceholderScreen('Movie $id');
+          return MovieDetailsScreen(movieId: id);
         },
       ),
       GoRoute(
@@ -265,7 +267,9 @@ class _PushButton extends StatelessWidget {
 
 /// Not found screen with a back action.
 class NotFoundScreen extends StatelessWidget {
-  const NotFoundScreen({super.key});
+  const NotFoundScreen({super.key, this.message = 'Not found'});
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +279,7 @@ class NotFoundScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Not found', style: TextStyle(fontSize: 20)),
+            Text(message, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => context.pop(),
