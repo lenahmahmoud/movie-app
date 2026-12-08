@@ -1,43 +1,152 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-    function validName(s) { return s is string && s.size() >= 2 && s.size() <= 40; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isString(value) {
+      return value is string;
+    }
+
+    function isNonEmptyString(value, max) {
+      return isString(value) && value.size() > 0 && value.size() <= max;
+    }
+
+    function validName(name) {
+      return isString(name) && name.size() >= 2 && name.size() <= 40;
+    }
+
+    function validBio(bio) {
+      return isString(bio) && bio.size() <= 160;
+    }
+
+    function isTimestamp(value) {
+      return value is timestamp;
+    }
+
+    function validRating(rating) {
+      return rating is number && rating >= 0.5 && rating <= 5.0;
+      // 0.5-step is validated by the app (see docs/notes.md); Firestore rules
+      // cannot reliably express modulo/step checks for numbers.
+    }
+
+    function validReviewText(text) {
+      return isString(text) && text.size() <= 2000;
+    }
+
+    function validWatchStatus(status) {
+      return status == 'planned' || status == 'watched';
+    }
+
+    function validWatchlistCreateData(movieId) {
+      return request.resource.data.keys().hasOnly([
+          'movieId', 'title', 'posterPath', 'releaseDate', 'voteAverage',
+          'status', 'addedAt', 'watchedAt'
+        ])
+        && request.resource.data.movieId is int
+        && request.resource.data.movieId == movieId
+        && isNonEmptyString(request.resource.data.title, 300)
+        && (request.resource.data.posterPath == null || isString(request.resource.data.posterPath))
+        && (request.resource.data.releaseDate == null || isString(request.resource.data.releaseDate))
+        && request.resource.data.voteAverage is number
+        && request.resource.data.voteAverage >= 0 && request.resource.data.voteAverage <= 10
+        && validWatchStatus(request.resource.data.status)
+        && isTimestamp(request.resource.data.addedAt)
+        && (
+          (request.resource.data.status == 'planned' && request.resource.data.watchedAt == null)
+          || (request.resource.data.status == 'watched' && isTimestamp(request.resource.data.watchedAt))
+        );
+    }
+
+    function validWatchlistUpdateData(movieId) {
+      return request.resource.data.keys().hasOnly([
+          'movieId', 'title', 'posterPath', 'releaseDate', 'voteAverage',
+          'status', 'addedAt', 'watchedAt'
+        ])
+        && request.resource.data.movieId == resource.data.movieId
+        && request.resource.data.movieId == movieId
+        && request.resource.data.title == resource.data.title
+        && request.resource.data.posterPath == resource.data.posterPath
+        && request.resource.data.releaseDate == resource.data.releaseDate
+        && request.resource.data.voteAverage == resource.data.voteAverage
+        && request.resource.data.addedAt == resource.data.addedAt
+        && validWatchStatus(request.resource.data.status)
+        && (
+          (request.resource.data.status == 'planned' && request.resource.data.watchedAt == null)
+          || (request.resource.data.status == 'watched' && isTimestamp(request.resource.data.watchedAt))
+        );
+    }
+
+    function validReviewCreate(reviewId) {
+      return request.resource.data.keys().hasOnly([
+          'movieId', 'movieTitle', 'moviePosterPath', 'userId', 'userName',
+          'rating', 'text', 'hasSpoilers', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.movieId is int
+        && request.resource.data.movieId > 0
+        && isNonEmptyString(request.resource.data.movieTitle, 300)
+        && (request.resource.data.moviePosterPath == null || isString(request.resource.data.moviePosterPath))
+        && request.resource.data.userId == request.auth.uid
+        && reviewId == string(request.resource.data.movieId) + '_' + request.auth.uid
+        && isNonEmptyString(request.resource.data.userName, 50)
+        && validRating(request.resource.data.rating)
+        && validReviewText(request.resource.data.text)
+        && request.resource.data.hasSpoilers is bool
+        && isTimestamp(request.resource.data.createdAt)
+        && isTimestamp(request.resource.data.updatedAt);
+    }
+
+    function validReviewUpdate() {
+      return request.resource.data.keys().hasOnly([
+          'movieId', 'movieTitle', 'moviePosterPath', 'userId', 'userName',
+          'rating', 'text', 'hasSpoilers', 'createdAt', 'updatedAt'
+        ])
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.movieId == resource.data.movieId
+        && request.resource.data.movieTitle == resource.data.movieTitle
+        && request.resource.data.moviePosterPath == resource.data.moviePosterPath
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isNonEmptyString(request.resource.data.userName, 50)
+        && validRating(request.resource.data.rating)
+        && validReviewText(request.resource.data.text)
+        && request.resource.data.hasSpoilers is bool
+        && isTimestamp(request.resource.data.updatedAt);
+    }
 
     match /users/{uid} {
       allow read: if signedIn();
       allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'bio', 'createdAt', 'updatedAt'])
         && validName(request.resource.data.displayName)
-        && request.resource.data.bio is string
-        && request.resource.data.bio.size() <= 160;
+        && validBio(request.resource.data.bio)
+        && isTimestamp(request.resource.data.createdAt)
+        && isTimestamp(request.resource.data.updatedAt);
       allow update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'bio', 'createdAt', 'updatedAt'])
         && validName(request.resource.data.displayName)
-        && request.resource.data.bio.size() <= 160
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && validBio(request.resource.data.bio)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isTimestamp(request.resource.data.updatedAt);
       allow delete: if isOwner(uid);
 
       match /watchlist/{movieId} {
-        allow read, write: if isOwner(uid);
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validWatchlistCreateData(int(movieId));
+        allow update: if isOwner(uid) && validWatchlistUpdateData(int(movieId));
+        allow delete: if isOwner(uid);
       }
     }
 
     match /reviews/{reviewId} {
       allow read: if signedIn();
-      allow create: if signedIn()
-        && request.resource.data.userId == request.auth.uid
-        && reviewId == string(request.resource.data.movieId) + '_' + request.auth.uid
-        && request.resource.data.rating is number
-        && request.resource.data.rating >= 0.5 && request.resource.data.rating <= 5.0
-        && request.resource.data.text is string
-        && request.resource.data.text.size() <= 2000;
-      allow update: if signedIn()
-        && resource.data.userId == request.auth.uid
-        && request.resource.data.userId == resource.data.userId
-        && request.resource.data.movieId == resource.data.movieId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.rating >= 0.5 && request.resource.data.rating <= 5.0
-        && request.resource.data.text.size() <= 2000;
+      allow create: if signedIn() && validReviewCreate(reviewId);
+      allow update: if signedIn() && validReviewUpdate();
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
   }

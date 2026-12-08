@@ -1,3 +1,4 @@
+import 'package:cinelog/core/errors/app_exception.dart';
 import 'package:cinelog/core/theme/app_theme.dart';
 import 'package:cinelog/core/widgets/empty_view.dart';
 import 'package:cinelog/core/widgets/error_view.dart';
@@ -5,7 +6,7 @@ import 'package:cinelog/core/widgets/loading_view.dart';
 import 'package:cinelog/core/widgets/poster_image.dart';
 import 'package:cinelog/features/watchlist/domain/watchlist_item.dart';
 import 'package:cinelog/features/watchlist/presentation/providers/watchlist_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -27,12 +28,21 @@ class WatchlistScreen extends ConsumerWidget {
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(56),
             child: watchlistAsync.when(
-              loading: () => const _WatchlistTabs(plannedCount: 0, watchedCount: 0),
-              error: (_, _) => const _WatchlistTabs(plannedCount: 0, watchedCount: 0),
+              loading: () =>
+                  const _WatchlistTabs(plannedCount: 0, watchedCount: 0),
+              error: (_, _) =>
+                  const _WatchlistTabs(plannedCount: 0, watchedCount: 0),
               data: (items) {
-                final planned = items.where((i) => i.status == WatchStatus.planned).length;
-                final watched = items.where((i) => i.status == WatchStatus.watched).length;
-                return _WatchlistTabs(plannedCount: planned, watchedCount: watched);
+                final planned = items
+                    .where((i) => i.status == WatchStatus.planned)
+                    .length;
+                final watched = items
+                    .where((i) => i.status == WatchStatus.watched)
+                    .length;
+                return _WatchlistTabs(
+                  plannedCount: planned,
+                  watchedCount: watched,
+                );
               },
             ),
           ),
@@ -40,12 +50,18 @@ class WatchlistScreen extends ConsumerWidget {
         body: watchlistAsync.when(
           loading: () => const LoadingView(),
           error: (error, _) => ErrorView(
-            message: error.toString().contains('Exception:') ? 'Something went wrong.' : error.toString(),
+            message: error is AppException
+                ? error.message
+                : 'Something went wrong.',
             onRetry: () => ref.invalidate(watchlistProvider),
           ),
           data: (items) {
-            final planned = items.where((i) => i.status == WatchStatus.planned).toList();
-            final watched = items.where((i) => i.status == WatchStatus.watched).toList();
+            final planned = items
+                .where((i) => i.status == WatchStatus.planned)
+                .toList();
+            final watched = items
+                .where((i) => i.status == WatchStatus.watched)
+                .toList();
             return TabBarView(
               children: [
                 _WatchlistTabList(
@@ -53,7 +69,8 @@ class WatchlistScreen extends ConsumerWidget {
                   empty: EmptyView(
                     icon: Icons.bookmark_border,
                     title: 'Your watchlist is empty',
-                    subtitle: 'Discover movies and save the ones you want to watch.',
+                    subtitle:
+                        'Discover movies and save the ones you want to watch.',
                     action: FilledButton(
                       onPressed: () => context.go('/search'),
                       child: const Text('Explore movies'),
@@ -82,7 +99,10 @@ class WatchlistScreen extends ConsumerWidget {
 }
 
 class _WatchlistTabs extends StatelessWidget {
-  const _WatchlistTabs({required this.plannedCount, required this.watchedCount});
+  const _WatchlistTabs({
+    required this.plannedCount,
+    required this.watchedCount,
+  });
   final int plannedCount;
   final int watchedCount;
 
@@ -127,8 +147,12 @@ class _WatchlistTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final year = _yearFromReleaseDate(item.releaseDate);
     final dateFormat = DateFormat.yMMMd();
-    final added = item.addedAt == null ? null : dateFormat.format(item.addedAt!);
-    final watchedOn = item.watchedAt == null ? null : dateFormat.format(item.watchedAt!);
+    final added = item.addedAt == null
+        ? null
+        : dateFormat.format(item.addedAt!);
+    final watchedOn = item.watchedAt == null
+        ? null
+        : dateFormat.format(item.watchedAt!);
 
     return Dismissible(
       key: ValueKey('watchlist-${item.movieId}'),
@@ -149,8 +173,14 @@ class _WatchlistTile extends ConsumerWidget {
                 title: const Text('Remove from watchlist?'),
                 content: Text('Remove "${item.title}" from your watchlist?'),
                 actions: [
-                  TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-                  FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Remove')),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text('Cancel'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text('Remove'),
+                  ),
                 ],
               ),
             ) ??
@@ -194,24 +224,48 @@ class _WatchlistTile extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.title, style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        item.title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
                           if (year != null)
-                            Text(year, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor)),
+                            Text(
+                              year,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context).hintColor,
+                                  ),
+                            ),
                           if (year != null) const SizedBox(width: 10),
                           const Icon(Icons.star, size: 16, color: kCineLogGold),
                           const SizedBox(width: 4),
-                          Text(item.voteAverage.toStringAsFixed(1), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor)),
+                          Text(
+                            item.voteAverage.toStringAsFixed(1),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: Theme.of(context).hintColor),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       if (added != null)
-                        Text('Added $added', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor)),
-                      if (item.status == WatchStatus.watched && watchedOn != null) ...[
+                        Text(
+                          'Added $added',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: Theme.of(context).hintColor),
+                        ),
+                      if (item.status == WatchStatus.watched &&
+                          watchedOn != null) ...[
                         const SizedBox(height: 4),
-                        Text('Watched on $watchedOn', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
+                        Text(
+                          'Watched on $watchedOn',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                        ),
                       ],
                       const SizedBox(height: 8),
                       _StatusChip(status: item.status),
@@ -243,7 +297,8 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         isWatched ? 'Watched' : 'Planned',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.primary),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: Theme.of(context).colorScheme.primary),
       ),
     );
   }

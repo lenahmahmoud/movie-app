@@ -10,7 +10,7 @@ import 'package:cinelog/core/widgets/section_header.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

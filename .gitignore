@@ -56,3 +56,4 @@ firebase-debug.log
 # Signing
 *.keystore
 android/key.properties
+/android/build/

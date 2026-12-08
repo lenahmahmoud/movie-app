@@ -125,7 +125,20 @@ AppException mapFirebaseException(FirebaseException exception) {
       'You do not have permission for this action.',
     );
   }
-  return const UnknownException('Something went wrong');
+  if (exception.code == 'unavailable' ||
+      exception.code == 'deadline-exceeded') {
+    return const NetworkException(
+      'A network error occurred. Check your connection.',
+    );
+  }
+  if (exception.code == 'not-found') {
+    return const NotFoundException('The requested item was not found.');
+  }
+  if (kDebugMode) {
+    // Log full details (e.g. Firestore index creation link) in debug only.
+    debugPrint('FirebaseException(${exception.code}): ${exception.message}');
+  }
+  return const UnknownException('Something went wrong.');
 }
 
 /// Maps any [Object] error to an [AppException].

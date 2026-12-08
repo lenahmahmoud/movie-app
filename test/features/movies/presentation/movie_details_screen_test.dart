@@ -13,7 +13,7 @@ import 'package:cinelog/features/movies/presentation/screens/movie_details_scree
 import 'package:cinelog/features/watchlist/domain/watchlist_item.dart';
 import 'package:cinelog/features/watchlist/domain/watchlist_repository.dart';
 import 'package:cinelog/features/watchlist/presentation/providers/watchlist_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

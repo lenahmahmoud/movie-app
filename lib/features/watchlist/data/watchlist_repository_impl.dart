@@ -33,16 +33,24 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
           return snapshot.docs
               .map((doc) => WatchlistItem.fromMap(doc.data()))
               .toList();
+        })
+        .handleError((Object error, StackTrace stackTrace) {
+          throw mapError(error, stackTrace);
         });
   }
 
   @override
   Stream<WatchlistItem?> watchOne(String uid, int movieId) {
-    return _doc(uid, movieId).snapshots().map((doc) {
-      final data = doc.data();
-      if (!doc.exists || data == null) return null;
-      return WatchlistItem.fromMap(data);
-    });
+    return _doc(uid, movieId)
+        .snapshots()
+        .map((doc) {
+          final data = doc.data();
+          if (!doc.exists || data == null) return null;
+          return WatchlistItem.fromMap(data);
+        })
+        .handleError((Object error, StackTrace stackTrace) {
+          throw mapError(error, stackTrace);
+        });
   }
 
   @override

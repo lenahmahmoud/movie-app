@@ -1,7 +1,7 @@
 import 'package:cinelog/core/errors/app_exception.dart';
 import 'package:cinelog/core/widgets/error_view.dart';
 import 'package:cinelog/core/widgets/loading_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Wraps an [AsyncValue] with loading, error and empty handling.

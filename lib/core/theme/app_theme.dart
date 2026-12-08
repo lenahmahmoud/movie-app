@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Midnight background color.
 const Color kCineLogMidnight = Color(0xFF111827);

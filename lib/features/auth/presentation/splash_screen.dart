@@ -5,7 +5,7 @@ import 'package:cinelog/core/widgets/error_view.dart';
 import 'package:cinelog/core/widgets/loading_view.dart';
 import 'package:cinelog/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cinelog/features/auth/domain/app_user.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shows the app name and a progress indicator while the auth state loads.

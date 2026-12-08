@@ -2,7 +2,7 @@ import 'package:cinelog/core/errors/app_exception.dart';
 import 'package:cinelog/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cinelog/features/auth/domain/auth_repository.dart';
 import 'package:cinelog/features/auth/presentation/register_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

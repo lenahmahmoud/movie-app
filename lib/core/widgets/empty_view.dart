@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays an empty state with an icon, title, optional subtitle and action.
 class EmptyView extends StatelessWidget {

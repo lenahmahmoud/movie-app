@@ -28,6 +28,23 @@ void main() {
       expect(redirectFor(const AsyncLoading<AppUser?>(), '/splash'), isNull);
     });
 
+    test(
+      'transient loading with previous signed-in user does not bounce route',
+      () {
+        const user = AppUser(
+          uid: 'uid-1',
+          email: 'ada@example.com',
+          displayName: 'Ada',
+        );
+        // ignore: invalid_use_of_internal_member
+        final loading = const AsyncLoading<AppUser?>().copyWithPrevious(
+          const AsyncData<AppUser?>(user),
+        );
+        expect(redirectFor(loading, '/movie/1'), isNull);
+        expect(redirectFor(loading, '/home'), isNull);
+      },
+    );
+
     test('signed out redirects to /login except auth routes', () {
       expect(redirectFor(const AsyncData<AppUser?>(null), '/'), '/login');
       expect(redirectFor(const AsyncData<AppUser?>(null), '/home'), '/login');

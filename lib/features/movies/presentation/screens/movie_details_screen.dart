@@ -9,9 +9,11 @@ import 'package:cinelog/features/movies/domain/cast_member.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
+import 'package:cinelog/features/reviews/presentation/providers/review_providers.dart';
+import 'package:cinelog/features/reviews/presentation/widgets/review_card.dart';
 import 'package:cinelog/features/watchlist/domain/watchlist_item.dart';
 import 'package:cinelog/features/watchlist/presentation/providers/watchlist_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -131,7 +133,7 @@ class _MovieDetailsBodyState extends State<_MovieDetailsBody> {
                   const SizedBox(height: 24),
                   _TrailerSection(movie: movie),
                   const SizedBox(height: 24),
-                  const _CommunityPlaceholder(),
+                  _CommunitySection(movie: movie),
                   const SizedBox(height: 16),
                   _WatchlistActionArea(movie: movie),
                   const SizedBox(height: 24),
@@ -329,7 +331,11 @@ class _Poster extends StatelessWidget {
         child: Container(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
-          child: Icon(Icons.movie, color: Theme.of(context).hintColor, size: 40),
+          child: Icon(
+            Icons.movie,
+            color: Theme.of(context).hintColor,
+            size: 40,
+          ),
         ),
       );
     }
@@ -345,7 +351,11 @@ class _Poster extends StatelessWidget {
         errorWidget: (_, _, _) => Container(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
-          child: Icon(Icons.movie, color: Theme.of(context).hintColor, size: 40),
+          child: Icon(
+            Icons.movie,
+            color: Theme.of(context).hintColor,
+            size: 40,
+          ),
         ),
       ),
     );
@@ -559,35 +569,120 @@ class _TrailerSection extends StatelessWidget {
   }
 }
 
-class _CommunityPlaceholder extends StatelessWidget {
-  const _CommunityPlaceholder();
+class _CommunitySection extends ConsumerWidget {
+  const _CommunitySection({required this.movie});
+  final MovieDetails movie;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final summaryAsync = ref.watch(ratingSummaryProvider(movie.id));
+    final reviewsAsync = ref.watch(movieReviewsProvider(movie.id));
+    final myReviewAsync = ref.watch(myReviewProvider(movie.id));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Community', style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
+        summaryAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: LinearProgressIndicator(),
+          ),
+          error: (e, _) => Row(
+            children: [
+              Expanded(
+                child: Text(
+                  e is AppException ? e.message : 'Something went wrong.',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              TextButton(
+                onPressed: () =>
+                    ref.invalidate(ratingSummaryProvider(movie.id)),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+          data: (summary) {
+            if (summary.count == 0) {
+              return Text(
+                'No reviews yet',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.hintColor,
+                ),
+              );
+            }
+            return Row(
               children: [
-                Icon(Icons.forum_outlined, color: Theme.of(context).hintColor),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Reviews and community features are coming in a future update.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).hintColor,
-                    ),
-                  ),
+                RatingStars(rating: summary.average ?? 0),
+                const SizedBox(width: 8),
+                Text(
+                  '${(summary.average ?? 0).toStringAsFixed(1)} • ${summary.count} ${summary.count == 1 ? 'review' : 'reviews'}',
+                  style: theme.textTheme.bodyMedium,
                 ),
               ],
-            ),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        reviewsAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: LinearProgressIndicator(),
           ),
+          error: (e, _) => Row(
+            children: [
+              Expanded(
+                child: Text(
+                  e is AppException ? e.message : 'Could not load reviews.',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              TextButton(
+                onPressed: () => ref.invalidate(movieReviewsProvider(movie.id)),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+          data: (reviews) {
+            final preview = reviews.take(3).toList();
+            if (preview.isEmpty) return const SizedBox.shrink();
+            return Column(
+              children: [
+                for (final review in preview)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: ReviewCard(review: review, isOwn: false),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => context.push('/movie/${movie.id}/reviews'),
+                child: const Text('See all reviews'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton(
+                onPressed: () => context.push('/movie/${movie.id}/review'),
+                child: myReviewAsync.when(
+                  data: (mine) => Text(
+                    mine == null ? 'Write a review' : 'Edit your review',
+                  ),
+                  loading: () => const Text('Write a review'),
+                  error: (_, _) => const Text('Write a review'),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -636,7 +731,11 @@ class _WatchlistActionArea extends ConsumerWidget {
                   key: const Key('watchlist-add'),
                   onPressed: isLoading ? null : () => _add(context, ref),
                   icon: isLoading
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Icon(Icons.bookmark_add_outlined),
                   label: const Text('Add to watchlist'),
                 ),
@@ -649,9 +748,15 @@ class _WatchlistActionArea extends ConsumerWidget {
                   Expanded(
                     child: ElevatedButton.icon(
                       key: const Key('watchlist-mark-watched'),
-                      onPressed: isLoading ? null : () => _setWatched(context, ref),
+                      onPressed: isLoading
+                          ? null
+                          : () => _setWatched(context, ref),
                       icon: isLoading
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Icon(Icons.check_circle_outline),
                       label: const Text('Mark as watched'),
                     ),
@@ -659,7 +764,9 @@ class _WatchlistActionArea extends ConsumerWidget {
                   const SizedBox(width: 12),
                   OutlinedButton.icon(
                     key: const Key('watchlist-remove'),
-                    onPressed: isLoading ? null : () => _remove(context, ref, item),
+                    onPressed: isLoading
+                        ? null
+                        : () => _remove(context, ref, item),
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Remove'),
                   ),
@@ -672,9 +779,15 @@ class _WatchlistActionArea extends ConsumerWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     key: const Key('watchlist-watched'),
-                    onPressed: isLoading ? null : () => _setPlanned(context, ref),
+                    onPressed: isLoading
+                        ? null
+                        : () => _setPlanned(context, ref),
                     icon: isLoading
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Icon(Icons.check_circle),
                     label: const Text('Watched'),
                   ),
@@ -682,7 +795,9 @@ class _WatchlistActionArea extends ConsumerWidget {
                 const SizedBox(width: 12),
                 OutlinedButton.icon(
                   key: const Key('watchlist-remove-watched'),
-                  onPressed: isLoading ? null : () => _remove(context, ref, item),
+                  onPressed: isLoading
+                      ? null
+                      : () => _remove(context, ref, item),
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('Remove'),
                 ),
@@ -712,7 +827,11 @@ class _WatchlistActionArea extends ConsumerWidget {
     _showResult(context, ref, success: 'Moved to planned');
   }
 
-  Future<void> _remove(BuildContext context, WidgetRef ref, WatchlistItem item) async {
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref,
+    WatchlistItem item,
+  ) async {
     final original = item;
     await ref.read(watchlistActionsProvider.notifier).remove(movie.id);
     if (!context.mounted) return;
@@ -735,7 +854,11 @@ class _WatchlistActionArea extends ConsumerWidget {
     );
   }
 
-  void _showResult(BuildContext context, WidgetRef ref, {required String success}) {
+  void _showResult(
+    BuildContext context,
+    WidgetRef ref, {
+    required String success,
+  }) {
     final state = ref.read(watchlistActionsProvider);
     if (!context.mounted) return;
     if (state.hasError) {
@@ -747,7 +870,8 @@ class _WatchlistActionArea extends ConsumerWidget {
     }
     if (success.isNotEmpty) {
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(success)));
     }
   }
 }

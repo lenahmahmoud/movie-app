@@ -189,6 +189,34 @@ void main() {
       expect(mapFirebaseException(error), isA<PermissionException>());
     });
 
+    test('unavailable maps to NetworkException', () {
+      final error = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'unavailable',
+      );
+      expect(mapFirebaseException(error), isA<NetworkException>());
+    });
+
+    test('not-found maps to NotFoundException', () {
+      final error = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'not-found',
+      );
+      expect(mapFirebaseException(error), isA<NotFoundException>());
+    });
+
+    test('failed-precondition (index missing) maps to generic UnknownException without URL', () {
+      final error = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'failed-precondition',
+        message: 'The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/x/firestore/indexes?create_composite=abc',
+      );
+      final mapped = mapFirebaseException(error);
+      expect(mapped, isA<UnknownException>());
+      expect(mapped.message, 'Something went wrong.');
+      expect(mapped.message.contains('https://'), isFalse);
+    });
+
     test('other code maps to UnknownException', () {
       final error = FirebaseException(plugin: 'test', code: 'internal-error');
       expect(mapFirebaseException(error), isA<UnknownException>());

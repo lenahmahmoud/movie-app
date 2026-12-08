@@ -61,4 +61,7 @@ class Constants {
 
   /// Number of items per TMDB page.
   static const int tmdbPageSize = 20;
+
+  /// App version shown in Settings.
+  static const String appVersion = '1.0.0';
 }

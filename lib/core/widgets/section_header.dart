@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A section title with an optional "see all" action.
 class SectionHeader extends StatelessWidget {
