@@ -26,6 +26,8 @@ class _FakeWatchlistRepo implements WatchlistRepository {
   Future<void> remove(String uid, int movieId) async {}
   @override
   Future<void> restore(String uid, WatchlistItem item) async {}
+  @override
+  Future<void> markAsWatched(String uid, Movie movie) async {}
 }
 
 Widget _app(List<WatchlistItem> items) {

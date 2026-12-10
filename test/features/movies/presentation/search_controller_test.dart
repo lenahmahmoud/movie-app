@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:cinelog/features/movies/domain/genre.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/domain/movie_repository.dart';
+import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
 import 'package:cinelog/features/movies/presentation/controllers/search_controller.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,6 +51,23 @@ class _FakeRepo implements MovieRepository {
       const MoviePage(items: [], page: 1, totalPages: 1);
   @override
   Future<MovieDetails> details(int id) async => throw UnimplementedError();
+
+  @override
+  Future<List<Genre>> genres() async => const <Genre>[];
+
+  @override
+  Future<MoviePage> discover({
+    int page = 1,
+    int? genreId,
+    int? year,
+    double? minRating,
+    String? sortBy,
+    int? minVoteCount,
+  }) async =>
+      const MoviePage(items: [], page: 1, totalPages: 1);
+
+  @override
+  Future<WatchProviderCountry?> watchProviders(int id) async => null;
 }
 
 Movie _movie(int id, String title) => Movie(

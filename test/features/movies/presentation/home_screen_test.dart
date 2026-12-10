@@ -1,8 +1,10 @@
 import 'package:cinelog/features/movies/domain/cast_member.dart';
+import 'package:cinelog/features/movies/domain/genre.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/domain/movie_repository.dart';
+import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
 import 'package:cinelog/features/movies/presentation/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,6 +108,23 @@ class FakeMovieRepository implements MovieRepository {
       trailerKey: null,
     );
   }
+
+  @override
+  Future<List<Genre>> genres() async => const <Genre>[];
+
+  @override
+  Future<MoviePage> discover({
+    int page = 1,
+    int? genreId,
+    int? year,
+    double? minRating,
+    String? sortBy,
+    int? minVoteCount,
+  }) async =>
+      _page(const []);
+
+  @override
+  Future<WatchProviderCountry?> watchProviders(int id) async => null;
 }
 
 Widget _buildApp({required FakeMovieRepository repo, GoRouter? router}) {

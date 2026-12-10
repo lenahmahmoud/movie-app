@@ -149,57 +149,148 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
-    final password = await _askPassword(context);
-    if (password == null || !context.mounted) return;
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const _DeleteAccountPasswordDialog(),
+    );
 
-    await ref
-        .read(accountDeletionProvider.notifier)
-        .deleteAccount(password: password);
-    if (!context.mounted) return;
-    final state = ref.read(accountDeletionProvider);
-    if (state.hasError) {
-      final err = state.error;
-      final msg = err is AppException ? err.message : 'Something went wrong.';
+    if (deleted == true && context.mounted) {
+      // Router redirect will send to Login once auth state becomes signed out.
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-      return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Account deleted')));
     }
-    // Router redirect will send to Login once auth state becomes signed out.
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Account deleted')));
+  }
+}
+
+class _DeleteAccountPasswordDialog extends ConsumerStatefulWidget {
+  const _DeleteAccountPasswordDialog();
+
+  @override
+  ConsumerState<_DeleteAccountPasswordDialog> createState() =>
+      _DeleteAccountPasswordDialogState();
+}
+
+class _DeleteAccountPasswordDialogState
+    extends ConsumerState<_DeleteAccountPasswordDialog> {
+  late final TextEditingController _passwordController;
+  bool _isLoading = false;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _passwordController = TextEditingController();
   }
 
-  Future<String?> _askPassword(BuildContext context) async {
-    final controller = TextEditingController();
-    String? result;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirm your password'),
-        content: TextField(
-          controller: controller,
-          obscureText: true,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Password'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isLoading) return;
+    final password = _passwordController.text;
+    if (password.isEmpty) {
+      setState(() {
+        _errorText = 'Please enter your password.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorText = null;
+    });
+
+    try {
+      await ref
+          .read(accountDeletionProvider.notifier)
+          .deleteAccount(password: password);
+      if (!mounted) return;
+
+      final state = ref.read(accountDeletionProvider);
+      if (state.hasError) {
+        final message = _messageForDeleteError(state.error);
+        setState(() {
+          _isLoading = false;
+          _errorText = message;
+        });
+        return;
+      }
+
+      // Close dialog exactly once on success.
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorText = _messageForDeleteError(e);
+      });
+    }
+  }
+
+  String _messageForDeleteError(Object? error) {
+    if (error is AuthException) {
+      switch (error.code) {
+        case 'wrong-password':
+        case 'invalid-credential':
+          return 'Incorrect password.';
+        case 'requires-recent-login':
+          return 'Please sign in again and try deleting your account.';
+        case 'too-many-requests':
+          return 'Too many attempts. Please try again later.';
+        case 'network-request-failed':
+          return 'A network error occurred. Check your connection.';
+        default:
+          return error.message;
+      }
+    }
+    if (error is AppException) {
+      if (error is NetworkException) {
+        return error.message;
+      }
+      return error.message;
+    }
+    return 'Something went wrong. Please try again.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Confirm your password'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _passwordController,
+            obscureText: true,
+            autofocus: true,
+            enabled: !_isLoading,
+            decoration: InputDecoration(
+              labelText: 'Password',
+              errorText: _errorText,
+            ),
+            onSubmitted: (_) => _submit(),
           ),
-          FilledButton(
-            onPressed: () {
-              result = controller.text;
-              Navigator.of(context).pop();
-            },
-            child: const Text('Delete account'),
-          ),
+          if (_isLoading) ...[
+            const SizedBox(height: 16),
+            const LinearProgressIndicator(),
+          ],
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: _isLoading ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _isLoading ? null : _submit,
+          child: const Text('Delete account'),
+        ),
+      ],
     );
-    controller.dispose();
-    if (result == null || result!.isEmpty) return null;
-    return result;
   }
 }
