@@ -61,7 +61,15 @@ class WatchlistScreen extends ConsumerWidget {
                 .toList();
             final watched = items
                 .where((i) => i.status == WatchStatus.watched)
-                .toList();
+                .toList()
+              ..sort((a, b) {
+                final aTime = a.watchedAt;
+                final bTime = b.watchedAt;
+                if (aTime == null && bTime == null) return 0;
+                if (aTime == null) return 1;
+                if (bTime == null) return -1;
+                return bTime.compareTo(aTime);
+              });
             return TabBarView(
               children: [
                 _WatchlistTabList(
@@ -79,14 +87,10 @@ class WatchlistScreen extends ConsumerWidget {
                 ),
                 _WatchlistTabList(
                   items: watched,
-                  empty: EmptyView(
+                  empty: const EmptyView(
                     icon: Icons.check_circle_outline,
-                    title: 'No watched movies yet',
+                    title: "You haven't marked any movies as watched yet.",
                     subtitle: 'Movies you mark as watched will appear here.',
-                    action: FilledButton(
-                      onPressed: () => context.go('/search'),
-                      child: const Text('Explore movies'),
-                    ),
                   ),
                 ),
               ],

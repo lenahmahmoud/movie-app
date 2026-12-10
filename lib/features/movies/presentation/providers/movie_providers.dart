@@ -3,6 +3,7 @@ import 'package:cinelog/features/movies/data/movie_repository_impl.dart';
 import 'package:cinelog/features/movies/data/tmdb_api.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
+import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
 import 'package:cinelog/features/movies/domain/movie_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,4 +39,10 @@ final movieDetailsProvider = FutureProvider.family<MovieDetails, int>((
   id,
 ) {
   return ref.watch(movieRepositoryProvider).details(id);
+});
+
+/// Fetches TMDB watch providers for a movie by id.
+final watchProvidersProvider =
+    FutureProvider.family<WatchProviderCountry?, int>((ref, id) {
+  return ref.watch(movieRepositoryProvider).watchProviders(id);
 });

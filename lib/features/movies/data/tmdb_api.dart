@@ -1,6 +1,7 @@
 import 'package:cinelog/core/errors/app_exception.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
+import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
 import 'package:dio/dio.dart';
 
 /// TMDB API client using the shared Dio instance.
@@ -50,6 +51,15 @@ class TmdbApi {
       query: {'append_to_response': 'credits,videos'},
     );
     return MovieDetails.fromJson(data);
+  }
+
+  /// Fetches watch providers for [id] in the configured region.
+  Future<WatchProviderCountry?> watchProviders(int id) async {
+    final data = await _getJson('/movie/$id/watch/providers');
+    return WatchProviderCountry.fromTmdbResults(
+      data,
+      region: watchProvidersRegion,
+    );
   }
 
   Future<Map<String, dynamic>> _getJson(

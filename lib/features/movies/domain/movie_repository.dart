@@ -1,5 +1,6 @@
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
+import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
 
 /// Repository contract for TMDB movie data.
 abstract class MovieRepository {
@@ -20,4 +21,7 @@ abstract class MovieRepository {
 
   /// Fetches movie details for [id].
   Future<MovieDetails> details(int id);
+
+  /// Fetches watch providers for [id] in the configured region.
+  Future<WatchProviderCountry?> watchProviders(int id);
 }

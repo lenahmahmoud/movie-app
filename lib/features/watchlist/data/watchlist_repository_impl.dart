@@ -82,6 +82,37 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
+  Future<void> markAsWatched(String uid, Movie movie) async {
+    try {
+      final ref = _doc(uid, movie.id);
+      await firestore.runTransaction((transaction) async {
+        final existing = await transaction.get(ref);
+        if (existing.exists) {
+          transaction.update(ref, {
+            'status': WatchStatus.watched.name,
+            'watchedAt': FieldValue.serverTimestamp(),
+          });
+          return;
+        }
+        transaction.set(ref, {
+          'movieId': movie.id,
+          'title': movie.title,
+          'posterPath': movie.posterPath,
+          'releaseDate': movie.releaseDate,
+          'voteAverage': movie.voteAverage,
+          'status': WatchStatus.watched.name,
+          'addedAt': FieldValue.serverTimestamp(),
+          'watchedAt': FieldValue.serverTimestamp(),
+        });
+      });
+    } on FirebaseException catch (e) {
+      throw mapFirebaseException(e);
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
+  @override
   Future<void> setStatus(String uid, int movieId, WatchStatus status) async {
     try {
       await _doc(uid, movieId).update({

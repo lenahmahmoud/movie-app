@@ -10,6 +10,7 @@ import 'package:cinelog/core/widgets/section_header.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
+import 'package:cinelog/features/movies/presentation/widgets/horizontal_movie_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -262,18 +263,7 @@ class _MovieSection extends ConsumerWidget {
                     subtitle: 'Check back later for new titles.',
                   );
                 }
-                return ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final movie = items[index];
-                    return SizedBox(
-                      width: 150,
-                      child: _MovieCardTile(movie: movie),
-                    );
-                  },
-                );
+                return HorizontalMovieList(items: items);
               },
             ),
           ),

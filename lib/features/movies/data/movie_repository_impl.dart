@@ -1,6 +1,7 @@
 import 'package:cinelog/features/movies/data/tmdb_api.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
+import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
 import 'package:cinelog/features/movies/domain/movie_repository.dart';
 
 /// TMDB-backed implementation of [MovieRepository].
@@ -27,4 +28,8 @@ class MovieRepositoryImpl implements MovieRepository {
 
   @override
   Future<MovieDetails> details(int id) => _api.details(id);
+
+  @override
+  Future<WatchProviderCountry?> watchProviders(int id) =>
+      _api.watchProviders(id);
 }

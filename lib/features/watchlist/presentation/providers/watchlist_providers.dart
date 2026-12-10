@@ -70,6 +70,11 @@ class WatchlistActions extends Notifier<AsyncValue<void>> {
     await _runForMovie(movieId, (uid) => _repo.setStatus(uid, movieId, WatchStatus.watched));
   }
 
+  /// Marks a movie as watched, creating the watchlist entry if needed.
+  Future<void> markAsWatched(Movie movie) async {
+    await _runForMovie(movie.id, (uid) => _repo.markAsWatched(uid, movie));
+  }
+
   /// Marks a movie as planned.
   Future<void> setPlanned(int movieId) async {
     await _runForMovie(movieId, (uid) => _repo.setStatus(uid, movieId, WatchStatus.planned));

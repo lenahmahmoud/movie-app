@@ -12,6 +12,9 @@ abstract class WatchlistRepository {
   /// Adds a movie to the watchlist if it does not already exist.
   Future<void> add(String uid, Movie movie);
 
+  /// Marks a movie as watched. Creates the entry if it does not exist.
+  Future<void> markAsWatched(String uid, Movie movie);
+
   /// Updates the watch status of an existing watchlist item.
   Future<void> setStatus(String uid, int movieId, WatchStatus status);
 

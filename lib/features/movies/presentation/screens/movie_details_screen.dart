@@ -8,6 +8,7 @@ import 'package:cinelog/core/widgets/rating_stars.dart';
 import 'package:cinelog/features/movies/domain/cast_member.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
+import 'package:cinelog/features/movies/presentation/widgets/where_to_watch_section.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/reviews/presentation/providers/review_providers.dart';
 import 'package:cinelog/features/reviews/presentation/widgets/review_card.dart';
@@ -134,6 +135,8 @@ class _MovieDetailsBodyState extends State<_MovieDetailsBody> {
                   _TrailerSection(movie: movie),
                   const SizedBox(height: 24),
                   _CommunitySection(movie: movie),
+                  const SizedBox(height: 16),
+                  WhereToWatchSection(movieId: movie.id),
                   const SizedBox(height: 16),
                   _WatchlistActionArea(movie: movie),
                   const SizedBox(height: 24),
@@ -725,20 +728,30 @@ class _WatchlistActionArea extends ConsumerWidget {
           ),
           data: (item) {
             if (item == null) {
-              return SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  key: const Key('watchlist-add'),
-                  onPressed: isLoading ? null : () => _add(context, ref),
-                  icon: isLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.bookmark_add_outlined),
-                  label: const Text('Add to watchlist'),
-                ),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ElevatedButton.icon(
+                    key: const Key('watchlist-add'),
+                    onPressed: isLoading ? null : () => _add(context, ref),
+                    icon: isLoading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.bookmark_add_outlined),
+                    label: const Text('Add to watchlist'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const Key('watchlist-mark-watched'),
+                    onPressed:
+                        isLoading ? null : () => _markWatched(context, ref),
+                    icon: const Icon(Icons.check_circle_outline),
+                    label: const Text('Mark as watched'),
+                  ),
+                ],
               );
             }
 
@@ -750,7 +763,7 @@ class _WatchlistActionArea extends ConsumerWidget {
                       key: const Key('watchlist-mark-watched'),
                       onPressed: isLoading
                           ? null
-                          : () => _setWatched(context, ref),
+                          : () => _markWatched(context, ref),
                       icon: isLoading
                           ? const SizedBox(
                               width: 18,
@@ -815,8 +828,8 @@ class _WatchlistActionArea extends ConsumerWidget {
     _showResult(context, ref, success: 'Added to watchlist');
   }
 
-  Future<void> _setWatched(BuildContext context, WidgetRef ref) async {
-    await ref.read(watchlistActionsProvider.notifier).setWatched(movie.id);
+  Future<void> _markWatched(BuildContext context, WidgetRef ref) async {
+    await ref.read(watchlistActionsProvider.notifier).markAsWatched(_asMovie);
     if (!context.mounted) return;
     _showResult(context, ref, success: 'Marked as watched');
   }
@@ -863,7 +876,11 @@ class _WatchlistActionArea extends ConsumerWidget {
     if (!context.mounted) return;
     if (state.hasError) {
       final err = state.error;
-      final msg = err is AppException ? err.message : 'Something went wrong.';
+      final msg = err is StateError && err.message == 'Not signed in'
+          ? 'Please sign in to use your watchlist.'
+          : err is AppException
+              ? err.message
+              : 'Something went wrong.';
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       return;
