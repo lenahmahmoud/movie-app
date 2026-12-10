@@ -9,7 +9,9 @@ import 'package:cinelog/core/widgets/movie_card.dart';
 import 'package:cinelog/core/widgets/section_header.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
+import 'package:cinelog/features/movies/presentation/providers/genre_providers.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
+import 'package:cinelog/features/movies/presentation/widgets/home_genre_chips.dart';
 import 'package:cinelog/features/movies/presentation/widgets/horizontal_movie_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +24,10 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final selectedGenreId = ref.watch(selectedHomeGenreProvider);
+    final showNoGenreResults = selectedGenreId != null &&
+        _allSectionsEmptyForGenre(ref, selectedGenreId);
+
     return Scaffold(
       appBar: AppBar(title: const Text('CineLog')),
       body: RefreshIndicator(
@@ -30,6 +36,7 @@ class HomeScreen extends ConsumerWidget {
           ref.invalidate(nowPlayingProvider);
           ref.invalidate(popularProvider);
           ref.invalidate(topRatedProvider);
+          ref.invalidate(movieGenresProvider);
           // Wait for the trending provider to settle so the indicator has
           // meaningful feedback; other sections refresh independently.
           try {
@@ -44,40 +51,93 @@ class HomeScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _HeroBanner(),
-              const SizedBox(height: 24),
-              _MovieSection(
-                title: 'Trending This Week',
-                provider: trendingProvider,
-                onRetry: () => ref.invalidate(trendingProvider),
-              ),
-              const SizedBox(height: 20),
-              _MovieSection(
-                title: 'Now Playing',
-                provider: nowPlayingProvider,
-                onRetry: () => ref.invalidate(nowPlayingProvider),
-              ),
-              const SizedBox(height: 20),
-              _MovieSection(
-                title: 'Popular',
-                provider: popularProvider,
-                onRetry: () => ref.invalidate(popularProvider),
-              ),
-              const SizedBox(height: 20),
-              _MovieSection(
-                title: 'Top Rated',
-                provider: topRatedProvider,
-                onRetry: () => ref.invalidate(topRatedProvider),
-              ),
+              const SizedBox(height: 8),
+              const HomeGenreChips(),
+              const SizedBox(height: 8),
+              if (showNoGenreResults)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 24, 16, 0),
+                  child: EmptyView(
+                    icon: Icons.movie_filter_outlined,
+                    title: 'No movies in this genre right now.',
+                    subtitle: 'Try another genre or check back later.',
+                  ),
+                )
+              else ...[
+                _HeroBanner(selectedGenreId: selectedGenreId),
+                const SizedBox(height: 24),
+                _MovieSection(
+                  title: 'Trending This Week',
+                  provider: trendingProvider,
+                  onRetry: () => ref.invalidate(trendingProvider),
+                  selectedGenreId: selectedGenreId,
+                ),
+                const SizedBox(height: 20),
+                _MovieSection(
+                  title: 'Now Playing',
+                  provider: nowPlayingProvider,
+                  onRetry: () => ref.invalidate(nowPlayingProvider),
+                  selectedGenreId: selectedGenreId,
+                ),
+                const SizedBox(height: 20),
+                _MovieSection(
+                  title: 'Popular',
+                  provider: popularProvider,
+                  onRetry: () => ref.invalidate(popularProvider),
+                  selectedGenreId: selectedGenreId,
+                ),
+                const SizedBox(height: 20),
+                _MovieSection(
+                  title: 'Top Rated',
+                  provider: topRatedProvider,
+                  onRetry: () => ref.invalidate(topRatedProvider),
+                  selectedGenreId: selectedGenreId,
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+
+  bool _allSectionsEmptyForGenre(WidgetRef ref, int genreId) {
+    final providers = [
+      trendingProvider,
+      nowPlayingProvider,
+      popularProvider,
+      topRatedProvider,
+    ];
+    var anyLoading = false;
+    var anyHasMatch = false;
+    for (final provider in providers) {
+      final value = ref.watch(provider);
+      if (value.isLoading) {
+        anyLoading = true;
+        continue;
+      }
+      if (value.hasError) {
+        // Keep error sections visible; don't count as "all empty".
+        anyHasMatch = true;
+        continue;
+      }
+      final page = value.value;
+      if (page == null) continue;
+      final hasMatch = page.items.any((m) => m.genreIds.contains(genreId));
+      if (hasMatch) {
+        anyHasMatch = true;
+      }
+    }
+    if (anyLoading) return false;
+    return !anyHasMatch;
+  }
 }
 
 class _HeroBanner extends ConsumerWidget {
+  const _HeroBanner({required this.selectedGenreId});
+
+  final int? selectedGenreId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trending = ref.watch(trendingProvider);
@@ -88,8 +148,13 @@ class _HeroBanner extends ConsumerWidget {
       ),
       error: (error, _) => const SizedBox.shrink(),
       data: (page) {
-        if (page.items.isEmpty) return const SizedBox.shrink();
-        final movie = page.items.first;
+        final items = selectedGenreId == null
+            ? page.items
+            : page.items
+                .where((m) => m.genreIds.contains(selectedGenreId))
+                .toList();
+        if (items.isEmpty) return const SizedBox.shrink();
+        final movie = items.first;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: _HeroBannerCard(movie: movie),
@@ -232,15 +297,27 @@ class _MovieSection extends ConsumerWidget {
     required this.title,
     required this.provider,
     required this.onRetry,
+    required this.selectedGenreId,
   });
 
   final String title;
   final FutureProvider<MoviePage> provider;
   final VoidCallback onRetry;
+  final int? selectedGenreId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncValue = ref.watch(provider);
+
+    if (selectedGenreId != null) {
+      final page = asyncValue.value;
+      if (page != null) {
+        final hasMatch =
+            page.items.any((m) => m.genreIds.contains(selectedGenreId));
+        if (!hasMatch) return const SizedBox.shrink();
+      }
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -255,8 +332,15 @@ class _MovieSection extends ConsumerWidget {
               error: (error, _) =>
                   ErrorView(message: _messageFor(error), onRetry: onRetry),
               data: (page) {
-                final items = page.items;
+                final items = selectedGenreId == null
+                    ? page.items
+                    : page.items
+                        .where((m) => m.genreIds.contains(selectedGenreId))
+                        .toList();
                 if (items.isEmpty) {
+                  if (selectedGenreId != null) {
+                    return const SizedBox.shrink();
+                  }
                   return const EmptyView(
                     icon: Icons.movie_outlined,
                     title: 'No movies found',

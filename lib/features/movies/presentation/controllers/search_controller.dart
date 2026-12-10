@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:cinelog/core/utils/debouncer.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
+import 'package:cinelog/features/movies/domain/search_filters.dart';
 import 'package:cinelog/features/movies/presentation/providers/movie_providers.dart';
+import 'package:cinelog/features/movies/presentation/providers/search_filter_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Holds the current debounced search query text.
@@ -101,31 +103,64 @@ class SearchResultsNotifier extends AsyncNotifier<SearchResultsState> {
   @override
   Future<SearchResultsState> build() async {
     final query = ref.watch(searchQueryProvider);
+    final filters = ref.watch(searchFiltersProvider);
     _loadingMore = false;
-    if (query.trim().length < 2) {
+    final hasQuery = query.trim().length >= 2;
+    if (!hasQuery && !filters.isActive) {
       return const SearchResultsState.initial();
     }
-    return _fetchPage(query: query, page: 1, existing: const []);
+    return _fetchPage(
+      query: query,
+      page: 1,
+      existing: const [],
+      filters: filters,
+    );
+  }
+
+  bool _isCurrent(String query, SearchFilters filters) {
+    return query == ref.read(searchQueryProvider) &&
+        filters == ref.read(searchFiltersProvider);
   }
 
   Future<SearchResultsState> _fetchPage({
     required String query,
     required int page,
     required List<Movie> existing,
+    required SearchFilters filters,
   }) async {
     final token = ++_requestToken;
-    final MoviePage result = await ref
-        .read(movieRepositoryProvider)
-        .search(query, page);
+    final hasQuery = query.trim().length >= 2;
+    final MoviePage result;
+    if (!hasQuery) {
+      result = await ref.read(movieRepositoryProvider).discover(
+            page: page,
+            genreId: filters.genreId,
+            year: filters.year,
+            minRating: filters.minRating > 0 ? filters.minRating : null,
+            sortBy: filters.tmdbSortBy,
+            minVoteCount:
+                filters.sortBy == SearchSortBy.rating ? 200 : null,
+          );
+    } else {
+      result = await ref.read(movieRepositoryProvider).search(query, page);
+    }
+
     // Ignore outdated responses.
-    if (token != _requestToken || query != ref.read(searchQueryProvider)) {
+    if (token != _requestToken || !_isCurrent(query, filters)) {
       return state.value ?? SearchResultsState.initial();
     }
+
+    var items = result.items;
+    if (hasQuery) {
+      items = _applyClientFilters(items, filters);
+    }
+
     final seen = existing.map((m) => m.id).toSet();
     final merged = <Movie>[...existing];
-    for (final movie in result.items) {
+    for (final movie in items) {
       if (seen.add(movie.id)) merged.add(movie);
     }
+
     return SearchResultsState(
       query: query,
       items: merged,
@@ -135,29 +170,95 @@ class SearchResultsNotifier extends AsyncNotifier<SearchResultsState> {
     );
   }
 
+  List<Movie> _applyClientFilters(List<Movie> items, SearchFilters filters) {
+    var filtered = items.where((movie) {
+      if (filters.genreId != null &&
+          !movie.genreIds.contains(filters.genreId)) {
+        return false;
+      }
+      if (filters.year != null && movie.releaseYear != filters.year) {
+        return false;
+      }
+      if (filters.minRating > 0 && movie.voteAverage < filters.minRating) {
+        return false;
+      }
+      return true;
+    }).toList();
+
+    int compare(Movie a, Movie b) {
+      int result;
+      switch (filters.sortBy) {
+        case SearchSortBy.popularity:
+          // Search endpoint has no popularity field; keep original order.
+          result = 0;
+          break;
+        case SearchSortBy.rating:
+          result = a.voteAverage.compareTo(b.voteAverage);
+          break;
+        case SearchSortBy.releaseDate:
+          final ad = a.releaseDate ?? '';
+          final bd = b.releaseDate ?? '';
+          result = ad.compareTo(bd);
+          break;
+      }
+      return filters.descending ? -result : result;
+    }
+
+    // For popularity sort on search results, keep API order unless user chose ascending.
+    if (filters.sortBy == SearchSortBy.popularity && filters.descending) {
+      return filtered;
+    }
+    filtered.sort(compare);
+    return filtered;
+  }
+
   /// Loads the next page when available.
   Future<void> loadMore() async {
     final current = state.value;
     if (current == null || _loadingMore || !current.hasMore) return;
     final query = ref.read(searchQueryProvider);
-    if (query.trim().length < 2 || query != current.query) return;
+    final filters = ref.read(searchFiltersProvider);
+    final hasQuery = query.trim().length >= 2;
+    if (!hasQuery && !filters.isActive) return;
+    if (query != current.query) return;
 
     _loadingMore = true;
     state = AsyncData(current.copyWith(isLoadingMore: true));
     final token = _requestToken;
     try {
-      final MoviePage result = await ref
-          .read(movieRepositoryProvider)
-          .search(query, current.page + 1);
-      // Ignore outdated responses or query changes.
-      if (token != _requestToken || query != ref.read(searchQueryProvider)) {
+      final hasQueryNow = query.trim().length >= 2;
+      final MoviePage result;
+      if (!hasQueryNow) {
+        result = await ref.read(movieRepositoryProvider).discover(
+              page: current.page + 1,
+              genreId: filters.genreId,
+              year: filters.year,
+              minRating: filters.minRating > 0 ? filters.minRating : null,
+              sortBy: filters.tmdbSortBy,
+              minVoteCount:
+                  filters.sortBy == SearchSortBy.rating ? 200 : null,
+            );
+      } else {
+        result = await ref
+            .read(movieRepositoryProvider)
+            .search(query, current.page + 1);
+      }
+
+      // Ignore outdated responses or query/filter changes.
+      if (token != _requestToken || !_isCurrent(query, filters)) {
         return;
       }
       final latest = state.value ?? current;
       if (query != latest.query) return;
+
+      var items = result.items;
+      if (hasQueryNow) {
+        items = _applyClientFilters(items, filters);
+      }
+
       final seen = latest.items.map((m) => m.id).toSet();
       final merged = <Movie>[...latest.items];
-      for (final movie in result.items) {
+      for (final movie in items) {
         if (seen.add(movie.id)) merged.add(movie);
       }
       state = AsyncData(
@@ -172,10 +273,8 @@ class SearchResultsNotifier extends AsyncNotifier<SearchResultsState> {
     } catch (e, st) {
       // Preserve previously loaded results on pagination error.
       final latest = state.value ?? current;
-      if (query == ref.read(searchQueryProvider) && token == _requestToken) {
+      if (_isCurrent(query, filters) && token == _requestToken) {
         state = AsyncData(latest.copyWith(isLoadingMore: false));
-        // Expose error transiently via state? Keep results; UI can show snackbar.
-        // Store error by setting AsyncError only when there are no results.
         if (latest.items.isEmpty) {
           state = AsyncError(e, st);
         }
@@ -185,16 +284,23 @@ class SearchResultsNotifier extends AsyncNotifier<SearchResultsState> {
     }
   }
 
-  /// Retries the current search from page 1.
+  /// Retries the current search/discover from page 1.
   Future<void> retry() async {
     final query = ref.read(searchQueryProvider);
-    if (query.trim().length < 2) {
+    final filters = ref.read(searchFiltersProvider);
+    final hasQuery = query.trim().length >= 2;
+    if (!hasQuery && !filters.isActive) {
       state = const AsyncData(SearchResultsState.initial());
       return;
     }
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => _fetchPage(query: query, page: 1, existing: const []),
+      () => _fetchPage(
+        query: query,
+        page: 1,
+        existing: const [],
+        filters: filters,
+      ),
     );
   }
 }

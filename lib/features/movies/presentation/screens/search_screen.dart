@@ -4,7 +4,10 @@ import 'package:cinelog/core/widgets/error_view.dart';
 import 'package:cinelog/core/widgets/loading_view.dart';
 import 'package:cinelog/core/widgets/movie_card.dart';
 import 'package:cinelog/features/movies/domain/movie.dart';
+import 'package:cinelog/features/movies/domain/search_filters.dart';
 import 'package:cinelog/features/movies/presentation/controllers/search_controller.dart';
+import 'package:cinelog/features/movies/presentation/providers/search_filter_providers.dart';
+import 'package:cinelog/features/movies/presentation/widgets/search_filters_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,10 +58,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     setState(() {});
   }
 
+  Future<void> _openFilters() async {
+    final current = ref.read(searchFiltersProvider);
+    final result = await showModalBottomSheet<dynamic>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => SearchFiltersSheet(initial: current),
+    );
+    if (result is SearchFilters) {
+      ref.read(searchFiltersProvider.notifier).setFilters(result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(searchQueryProvider);
     final results = ref.watch(searchResultsProvider);
+    final filters = ref.watch(searchFiltersProvider);
+    final hasActiveFilters = filters.isActive;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Search')),
@@ -66,21 +84,51 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _controller,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Search movies...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _controller.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Clear search',
-                        onPressed: _clear,
-                        icon: const Icon(Icons.clear),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Search movies...',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _controller.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              onPressed: _clear,
+                              icon: const Icon(Icons.clear),
+                            ),
+                    ),
+                    onChanged: _onQueryChanged,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    IconButton(
+                      tooltip: 'Filters',
+                      onPressed: _openFilters,
+                      icon: const Icon(Icons.tune),
+                    ),
+                    if (hasActiveFilters)
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
                       ),
-              ),
-              onChanged: _onQueryChanged,
+                  ],
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -104,7 +152,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     String query,
     AsyncValue<SearchResultsState> results,
   ) {
-    if (query.trim().length < 2) {
+    final filters = ref.watch(searchFiltersProvider);
+    final hasQuery = query.trim().length >= 2;
+    final hasActiveFilters = filters.isActive;
+
+    if (!hasQuery && !hasActiveFilters) {
       return const _IdleSearchView();
     }
 
@@ -116,10 +168,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       data: (data) {
         if (data.items.isEmpty) {
-          return EmptyView(
+          if (hasQuery && !hasActiveFilters) {
+            return EmptyView(
+              icon: Icons.search_off,
+              title: "No movies found for '$query'",
+              subtitle: 'Try a different search term.',
+            );
+          }
+          return const EmptyView(
             icon: Icons.search_off,
-            title: "No movies found for '$query'",
-            subtitle: 'Try a different search term.',
+            title: 'No movies match your filters.',
+            subtitle: 'Try adjusting or resetting your filters.',
           );
         }
         return _SearchGrid(

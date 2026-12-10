@@ -1,4 +1,5 @@
 import 'package:cinelog/features/movies/data/tmdb_api.dart';
+import 'package:cinelog/features/movies/domain/genre.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
@@ -32,4 +33,25 @@ class MovieRepositoryImpl implements MovieRepository {
   @override
   Future<WatchProviderCountry?> watchProviders(int id) =>
       _api.watchProviders(id);
+
+  @override
+  Future<List<Genre>> genres() => _api.genres();
+
+  @override
+  Future<MoviePage> discover({
+    int page = 1,
+    int? genreId,
+    int? year,
+    double? minRating,
+    String? sortBy,
+    int? minVoteCount,
+  }) =>
+      _api.discover(
+        page: page,
+        genreId: genreId,
+        year: year,
+        minRating: minRating,
+        sortBy: sortBy,
+        minVoteCount: minVoteCount,
+      );
 }

@@ -1,4 +1,5 @@
 import 'package:cinelog/core/errors/app_exception.dart';
+import 'package:cinelog/features/movies/domain/genre.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
@@ -41,6 +42,46 @@ class TmdbApi {
       '/search/movie',
       query: {'query': query, 'page': page, 'include_adult': false},
     );
+    return MoviePage.fromJson(data);
+  }
+
+  /// Fetches the TMDB movie genre list.
+  Future<List<Genre>> genres() async {
+    final data = await _getJson('/genre/movie/list');
+    final raw = data['genres'];
+    if (raw is! List) return const <Genre>[];
+    final genres = <Genre>[];
+    for (final item in raw) {
+      if (item is Map<String, dynamic>) {
+        genres.add(Genre.fromJson(item));
+      } else if (item is Map) {
+        genres.add(
+          Genre.fromJson(item.map((key, value) => MapEntry(key.toString(), value))),
+        );
+      }
+    }
+    return genres;
+  }
+
+  /// Discovers movies using TMDB discover filters.
+  Future<MoviePage> discover({
+    int page = 1,
+    int? genreId,
+    int? year,
+    double? minRating,
+    String? sortBy,
+    int? minVoteCount,
+  }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'include_adult': false,
+      if (genreId != null) 'with_genres': genreId,
+      if (year != null) 'primary_release_year': year,
+      if (minRating != null && minRating > 0) 'vote_average.gte': minRating,
+      if (sortBy != null && sortBy.isNotEmpty) 'sort_by': sortBy,
+      if (minVoteCount != null && minVoteCount > 0) 'vote_count.gte': minVoteCount,
+    };
+    final data = await _getJson('/discover/movie', query: query);
     return MoviePage.fromJson(data);
   }
 

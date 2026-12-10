@@ -1,3 +1,4 @@
+import 'package:cinelog/features/movies/domain/genre.dart';
 import 'package:cinelog/features/movies/domain/movie_details.dart';
 import 'package:cinelog/features/movies/domain/movie_page.dart';
 import 'package:cinelog/features/movies/domain/movie_watch_providers.dart';
@@ -24,4 +25,17 @@ abstract class MovieRepository {
 
   /// Fetches watch providers for [id] in the configured region.
   Future<WatchProviderCountry?> watchProviders(int id);
+
+  /// Fetches the movie genre list.
+  Future<List<Genre>> genres();
+
+  /// Discovers movies using filters.
+  Future<MoviePage> discover({
+    int page = 1,
+    int? genreId,
+    int? year,
+    double? minRating,
+    String? sortBy,
+    int? minVoteCount,
+  });
 }

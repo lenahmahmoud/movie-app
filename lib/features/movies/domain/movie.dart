@@ -9,6 +9,7 @@ class Movie {
     required this.overview,
     required this.releaseDate,
     required this.voteAverage,
+    this.genreIds = const [],
   });
 
   /// TMDB movie id.
@@ -32,6 +33,9 @@ class Movie {
   /// TMDB average vote (0-10).
   final double voteAverage;
 
+  /// TMDB genre ids.
+  final List<int> genreIds;
+
   /// Parses the release year from [releaseDate], or null when unavailable.
   int? get releaseYear {
     final date = releaseDate;
@@ -43,6 +47,13 @@ class Movie {
 
   /// Creates a [Movie] from a TMDB JSON map.
   factory Movie.fromJson(Map<String, dynamic> json) {
+    final genreIdsRaw = json['genre_ids'];
+    final genreIds = <int>[];
+    if (genreIdsRaw is List) {
+      for (final item in genreIdsRaw) {
+        genreIds.add(_asInt(item));
+      }
+    }
     return Movie(
       id: _asInt(json['id']),
       title: _asString(json['title'], fallback: 'Untitled'),
@@ -51,6 +62,7 @@ class Movie {
       overview: _asString(json['overview']),
       releaseDate: _asNullableString(json['release_date']),
       voteAverage: _asDouble(json['vote_average']),
+      genreIds: genreIds,
     );
   }
 
@@ -64,6 +76,7 @@ class Movie {
       'overview': overview,
       'release_date': releaseDate,
       'vote_average': voteAverage,
+      'genre_ids': genreIds,
     };
   }
 
@@ -78,7 +91,8 @@ class Movie {
             backdropPath == other.backdropPath &&
             overview == other.overview &&
             releaseDate == other.releaseDate &&
-            voteAverage == other.voteAverage;
+            voteAverage == other.voteAverage &&
+            _listEquals(genreIds, other.genreIds);
   }
 
   @override
@@ -90,6 +104,7 @@ class Movie {
     overview,
     releaseDate,
     voteAverage,
+    Object.hashAll(genreIds),
   );
 }
 
@@ -137,3 +152,12 @@ String parseTmdbString(Object? value, {String fallback = ''}) =>
 
 /// Parses a nullable TMDB string, treating empty as null.
 String? parseTmdbNullableString(Object? value) => _asNullableString(value);
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
