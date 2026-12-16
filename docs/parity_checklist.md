@@ -75,7 +75,7 @@ Goal: the simplified rewrite must look and behave exactly the same to the user.
 - [x] Overview with "Read more"/"Read less" (threshold >160 chars), "No overview available." when empty.
 - [x] Cast horizontal list with avatar/initials, name, character; "No cast information available." when empty.
 - [x] Trailer button "Watch trailer" opens YouTube external; SnackBar "Could not open the trailer." on failure.
-- [ ] Community section: real reviews (placeholder shown in Stage 2 by design; Stage 4).
+- [x] Community section: real reviews (summary/previews/buttons wired to review screens).
 - [x] Where to watch section preserved.
 - [x] Watchlist action area (Stage 3): Add/Mark as watched/Watched/Remove with labels, spinners, Undo restore.
 

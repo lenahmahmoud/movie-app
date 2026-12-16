@@ -70,7 +70,7 @@ class _AuthGateState extends State<AuthGate> {
             }
             final doc = profileSnap.data;
             if (doc != null && doc.exists) {
-              return const MainScreen();
+              return MainScreen(key: MainScreen.globalKey);
             }
             // No profile yet (for example registration is still writing it).
             return const AuthFlow();

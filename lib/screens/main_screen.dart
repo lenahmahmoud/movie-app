@@ -10,11 +10,13 @@ import 'package:material_ui/material_ui.dart';
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
+  static final GlobalKey<MainScreenState> globalKey = GlobalKey<MainScreenState>();
+
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  State<MainScreen> createState() => MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
   // The 4 tab pages. Kept in a list so IndexedStack preserves their state.
@@ -25,7 +27,7 @@ class _MainScreenState extends State<MainScreen> {
     ProfileScreen(),
   ];
 
-  void _onDestinationSelected(int index) {
+  void switchToTab(int index) {
     setState(() {
       _selectedIndex = index;
     });
@@ -37,7 +39,7 @@ class _MainScreenState extends State<MainScreen> {
       body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _onDestinationSelected,
+        onDestinationSelected: switchToTab,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
@@ -49,11 +51,15 @@ class _MainScreenState extends State<MainScreen> {
   }
 }
 
-
 /// Helper to switch the bottom tab from child screens.
 class MainScreenTabSwitcher {
   static void goTo(BuildContext context, int index) {
-    final state = context.findAncestorStateOfType<_MainScreenState>();
-    state?._onDestinationSelected(index);
+    final state = MainScreen.globalKey.currentState;
+    if (state != null) {
+      state.switchToTab(index);
+      return;
+    }
+    final ancestor = context.findAncestorStateOfType<MainScreenState>();
+    ancestor?.switchToTab(index);
   }
 }

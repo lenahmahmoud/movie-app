@@ -6,14 +6,19 @@ import 'package:cinelog/constants.dart';
 import 'package:cinelog/errors.dart';
 import 'package:cinelog/models/movie.dart';
 import 'package:cinelog/models/movie_details.dart';
+import 'package:cinelog/models/review.dart';
 import 'package:cinelog/models/watch_provider.dart';
 import 'package:cinelog/models/watchlist_item.dart';
+import 'package:cinelog/screens/movie_reviews_screen.dart';
+import 'package:cinelog/screens/write_review_screen.dart';
 import 'package:cinelog/services/movie_service.dart';
+import 'package:cinelog/services/review_service.dart';
 import 'package:cinelog/services/watchlist_service.dart';
 import 'package:cinelog/theme.dart';
 import 'package:cinelog/widgets/error_view.dart';
 import 'package:cinelog/widgets/loading_view.dart';
 import 'package:cinelog/widgets/rating_stars.dart';
+import 'package:cinelog/widgets/review_card.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -166,7 +171,7 @@ class _MovieDetailsBodyState extends State<_MovieDetailsBody> {
                   const SizedBox(height: 24),
                   _TrailerSection(movie: movie),
                   const SizedBox(height: 24),
-                  _CommunityPlaceholder(),
+                  _CommunitySection(movie: movie),
                   const SizedBox(height: 16),
                   _WhereToWatchSection(movieId: movie.id),
                   const SizedBox(height: 16),
@@ -590,20 +595,182 @@ class _TrailerSection extends StatelessWidget {
   }
 }
 
-// Stage 4 will replace this with real reviews.
-class _CommunityPlaceholder extends StatelessWidget {
+// Community reviews block: summary + preview + buttons.
+class _CommunitySection extends StatefulWidget {
+  const _CommunitySection({required this.movie});
+  final MovieDetails movie;
+
+  @override
+  State<_CommunitySection> createState() => _CommunitySectionState();
+}
+
+class _CommunitySectionState extends State<_CommunitySection> {
+  final ReviewService _reviewService = ReviewService();
+  late Future<RatingSummary> _summaryFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _summaryFuture = _reviewService.getSummary(widget.movie.id);
+  }
+
+  void _reloadSummary() {
+    setState(() {
+      _summaryFuture = _reviewService.getSummary(widget.movie.id);
+    });
+  }
+
+  Future<void> _openWriteReview() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => WriteReviewScreen(movie: _asMovie()),
+      ),
+    );
+    _reloadSummary();
+  }
+
+  Future<void> _openAllReviews() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MovieReviewsScreen(movie: _asMovie()),
+      ),
+    );
+    _reloadSummary();
+  }
+
+  Movie _asMovie() {
+    final m = widget.movie;
+    return Movie(
+      id: m.id,
+      title: m.title,
+      posterPath: m.posterPath,
+      backdropPath: m.backdropPath,
+      overview: m.overview,
+      releaseDate: m.releaseDate,
+      voteAverage: m.voteAverage,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Community', style: Theme.of(context).textTheme.titleLarge),
+        Text('Community', style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
-        Text(
-          'Reviews coming in Stage 4.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).hintColor,
+        FutureBuilder<RatingSummary>(
+          future: _summaryFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: LinearProgressIndicator(),
+              );
+            }
+            if (snapshot.hasError) {
+              return Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      friendlyErrorMessage(snapshot.error!),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                  TextButton(onPressed: _reloadSummary, child: const Text('Retry')),
+                ],
+              );
+            }
+            final summary = snapshot.data ?? RatingSummary.empty;
+            if (summary.count == 0) {
+              return Text(
+                'No reviews yet',
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
+              );
+            }
+            return Row(
+              children: [
+                RatingStars(rating: summary.average ?? 0),
+                const SizedBox(width: 8),
+                Text(
+                  '${(summary.average ?? 0).toStringAsFixed(1)} • ${summary.count} ${summary.count == 1 ? 'review' : 'reviews'}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        StreamBuilder<List<Review>>(
+          stream: _reviewService.watchForMovie(widget.movie.id),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: LinearProgressIndicator(),
+              );
+            }
+            if (snapshot.hasError) {
+              return Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      friendlyErrorMessage(snapshot.error!),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() {}),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              );
+            }
+            final reviews = snapshot.data ?? const <Review>[];
+            final preview = reviews.take(3).toList();
+            if (preview.isEmpty) return const SizedBox.shrink();
+            return Column(
+              children: [
+                for (final review in preview)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: ReviewCard(review: review, isOwn: false),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: _openAllReviews,
+                child: const Text('See all reviews'),
               ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: uid == null
+                  ? FilledButton(
+                      onPressed: _openWriteReview,
+                      child: const Text('Write a review'),
+                    )
+                  : StreamBuilder<Review?>(
+                      stream: _reviewService.watchMine(uid, widget.movie.id),
+                      builder: (context, snapshot) {
+                        final mine = snapshot.data;
+                        final label = mine == null ? 'Write a review' : 'Edit your review';
+                        return FilledButton(
+                          onPressed: _openWriteReview,
+                          child: Text(label),
+                        );
+                      },
+                    ),
+            ),
+          ],
         ),
       ],
     );
