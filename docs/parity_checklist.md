@@ -113,3 +113,7 @@ Goal: the simplified rewrite must look and behave exactly the same to the user.
 - [x] No Riverpod/go_router left, no secret in repo, flutter analyze clean.
 
 
+
+## Intentional additions (not in the old app)
+
+- [x] Home horizontal movie sections (Trending, Now Playing, Popular, Top Rated) have left/right arrow buttons for scrolling. Each section uses its own ScrollController; arrows scroll ~80% of visible width with a 300 ms animation. Arrows are overlaid at left/right edges, vertically centered, with semi-transparent circular background, 48x48 tap target, and tooltips ("Scroll left" / "Scroll right"). Left arrow hides at start, right at end, and both hide when loading/error/empty/too short to scroll. Swipe scrolling still works.

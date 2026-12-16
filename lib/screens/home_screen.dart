@@ -13,6 +13,7 @@ import 'package:cinelog/widgets/empty_view.dart';
 import 'package:cinelog/widgets/error_view.dart';
 import 'package:cinelog/widgets/loading_view.dart';
 import 'package:cinelog/widgets/movie_card.dart';
+import 'package:cinelog/widgets/scroll_arrows.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -317,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _SectionHeader(title: title),
           const SizedBox(height: 12),
           SizedBox(
-            height: 320,
+            height: 360,
             child: _buildSectionBody(
               isLoading: isLoading,
               error: error,
@@ -373,21 +374,41 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _HorizontalMovieList extends StatelessWidget {
+class _HorizontalMovieList extends StatefulWidget {
   const _HorizontalMovieList({required this.items});
 
   final List<Movie> items;
 
   @override
+  State<_HorizontalMovieList> createState() => _HorizontalMovieListState();
+}
+
+class _HorizontalMovieListState extends State<_HorizontalMovieList> {
+  late final ScrollController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    final list = ListView.separated(
+      controller: _controller,
       scrollDirection: Axis.horizontal,
-      itemCount: items.length,
+      itemCount: widget.items.length,
       separatorBuilder: (_, _) => const SizedBox(width: 12),
       itemBuilder: (context, index) {
-        final movie = items[index];
+        final movie = widget.items[index];
         return SizedBox(
-          width: 160,
+          width: 150,
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () {
@@ -407,6 +428,9 @@ class _HorizontalMovieList extends StatelessWidget {
         );
       },
     );
+
+    // Wrap with arrows for button scrolling (swipe still works).
+    return ScrollArrows(controller: _controller, child: list);
   }
 }
 

@@ -442,7 +442,8 @@ class _SearchGrid extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
-        childAspectRatio: 0.54,
+        // Slightly taller than before to prevent overflow on large text sizes.
+        childAspectRatio: 0.48,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
       ),

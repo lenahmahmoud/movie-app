@@ -1,4 +1,4 @@
-// Movie details screen: shows full movie info from TMDB.
+﻿// Movie details screen: shows full movie info from TMDB.
 // Reviews block is a placeholder until Stage 4.
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -304,7 +304,7 @@ class _MainInfo extends StatelessWidget {
               if (metaParts.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
-                  metaParts.join(' • '),
+                  metaParts.join(' â€¢ '),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).hintColor,
                   ),
@@ -464,7 +464,7 @@ class _CastSection extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 170,
+            height: 190,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: cast.length,
@@ -707,7 +707,7 @@ class _CommunitySectionState extends State<_CommunitySection> {
                 RatingStars(rating: summary.average ?? 0),
                 const SizedBox(width: 8),
                 Text(
-                  '${(summary.average ?? 0).toStringAsFixed(1)} • ${summary.count} ${summary.count == 1 ? 'review' : 'reviews'}',
+                  '${(summary.average ?? 0).toStringAsFixed(1)} â€¢ ${summary.count} ${summary.count == 1 ? 'review' : 'reviews'}',
                   style: theme.textTheme.bodyMedium,
                 ),
               ],
@@ -1194,3 +1194,4 @@ class _ProviderLogo extends StatelessWidget {
     );
   }
 }
+
