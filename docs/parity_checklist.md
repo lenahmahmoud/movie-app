@@ -93,23 +93,23 @@ Goal: the simplified rewrite must look and behave exactly the same to the user.
 - [x] Watched list sorted by watchedAt desc (nulls last).
 
 ## Stage 4 â€” reviews
-- [ ] Details community block shows summary/loading/error/retry, up to 3 previews, "No reviews yet" when count 0.
-- [ ] Write/Edit Review: movie header, "Your rating" + stars (size 36), rating required error "Rating is required.", review text optional max 2000 with counter, "Contains spoilers" switch.
-- [ ] Save button label "Save review"/"Update review", delete button "Delete review" with confirm.
-- [ ] Discard changes confirm on back when changed.
-- [ ] SnackBars: "Review saved"/"Review updated"/"Review deleted".
-- [ ] Movie Reviews screen: title = movie title, summary header, own review sorted first, "You" marker/edit on own card, empty state with "Write a review".
-- [ ] My Reviews: "My Reviews" title, empty state with "Find a movie" to search, delete via swipe confirm and popup menu, SnackBar "Review deleted".
+- [x] Details community block shows summary/loading/error/retry, up to 3 previews, "No reviews yet" when count 0.
+- [x] Write/Edit Review: movie header, "Your rating" + stars (size 36), rating required error "Rating is required.", review text optional max 2000 with counter, "Contains spoilers" switch.
+- [x] Save button label "Save review"/"Update review", delete button "Delete review" with confirm.
+- [x] Discard changes confirm on back when changed.
+- [x] SnackBars: "Review saved"/"Review updated"/"Review deleted".
+- [x] Movie Reviews screen: title = movie title, summary header, own review sorted first, "You" marker/edit on own card, empty state with "Write a review".
+- [x] My Reviews: "My Reviews" title, empty state with "Find a movie" to search, delete via swipe confirm and popup menu, SnackBar "Review deleted".
 
 ## Stage 5 â€” profile, settings, cleanup
-- [ ] Profile: avatar with initials/color, display name, bio, email, "Member since <Month Year>", stats Watched/Want to watch/Reviews.
-- [ ] Buttons: "Edit profile", "My reviews", "Settings".
-- [ ] Edit Profile: display name max 40, bio max 160, Save disabled when unchanged/invalid/saving, progress "Saving profile and updating your reviews...", SnackBar "Profile updated".
-- [ ] Settings: Appearance System/Light/Dark segmented button; About card "CineLog v1.0.0" + TMDB attribution sentence.
-- [ ] Sign out confirm dialog "Sign out?" / "You can sign back in later." Cancel/Sign out.
-- [ ] Delete account flow: confirm dialog -> password dialog -> reauthenticate -> delete data -> delete auth user; loading indicators; specific error messages; SnackBar "Account deleted".
-- [ ] Sign out/delete returns to Login and clears stack.
-- [ ] old_code removed, no test/ folder, README/docs updated, docs/code_map.md created.
-- [ ] No Riverpod/go_router left, no secret in repo, flutter analyze clean.
+- [x] Profile: avatar with initials/color, display name, bio, email, "Member since <Month Year>", stats Watched/Want to watch/Reviews.
+- [x] Buttons: "Edit profile", "My reviews", "Settings".
+- [x] Edit Profile: display name max 40, bio max 160, Save disabled when unchanged/invalid/saving, progress "Saving profile and updating your reviews...", SnackBar "Profile updated".
+- [x] Settings: Appearance System/Light/Dark segmented button; About card "CineLog v1.0.0" + TMDB attribution sentence.
+- [x] Sign out confirm dialog "Sign out?" / "You can sign back in later." Cancel/Sign out.
+- [x] Delete account flow: confirm dialog -> password dialog -> reauthenticate -> delete data -> delete auth user; loading indicators; specific error messages; SnackBar "Account deleted".
+- [x] Sign out/delete returns to Login and clears stack.
+- [x] old_code removed, no test/ folder, README/docs updated, docs/code_map.md created.
+- [x] No Riverpod/go_router left, no secret in repo, flutter analyze clean.
 
 

@@ -10,7 +10,8 @@ import 'package:material_ui/material_ui.dart';
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
-  static final GlobalKey<MainScreenState> globalKey = GlobalKey<MainScreenState>();
+  static final GlobalKey<MainScreenState> globalKey =
+      GlobalKey<MainScreenState>();
 
   @override
   State<MainScreen> createState() => MainScreenState();

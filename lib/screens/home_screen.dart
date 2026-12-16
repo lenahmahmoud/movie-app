@@ -625,7 +625,11 @@ class _HomeGenreChipsState extends State<_HomeGenreChips> {
       0.0,
       position.maxScrollExtent,
     );
-    _controller.animateTo(target, duration: _scrollDuration, curve: _scrollCurve);
+    _controller.animateTo(
+      target,
+      duration: _scrollDuration,
+      curve: _scrollCurve,
+    );
   }
 
   double _scrollStep(BuildContext context) {
@@ -705,7 +709,9 @@ class _ChipArrowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final bgColor = (isDark ? Colors.black : Colors.white).withValues(alpha: 0.72);
+    final bgColor = (isDark ? Colors.black : Colors.white).withValues(
+      alpha: 0.72,
+    );
     final fgColor = isDark ? Colors.white : Colors.black87;
 
     return Padding(
@@ -720,12 +726,7 @@ class _ChipArrowButton extends StatelessWidget {
           child: SizedBox(
             width: 32,
             height: 32,
-            child: Icon(
-              icon,
-              size: 18,
-              color: fgColor,
-              semanticLabel: tooltip,
-            ),
+            child: Icon(icon, size: 18, color: fgColor, semanticLabel: tooltip),
           ),
         ),
       ),

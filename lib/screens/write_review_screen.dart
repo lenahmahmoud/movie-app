@@ -91,7 +91,9 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
       return;
     }
     final userName = FirebaseAuth.instance.currentUser?.displayName?.trim();
-    final safeName = (userName == null || userName.isEmpty) ? 'Anonymous' : userName;
+    final safeName = (userName == null || userName.isEmpty)
+        ? 'Anonymous'
+        : userName;
 
     setState(() {
       _ratingError = null;
@@ -157,7 +159,8 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
 
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -171,7 +174,8 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
           : StreamBuilder<Review?>(
               stream: _reviewService.watchMine(uid, widget.movie.id),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting && !_initialized) {
+                if (snapshot.connectionState == ConnectionState.waiting &&
+                    !_initialized) {
                   return const LoadingView();
                 }
                 if (snapshot.hasError && !_initialized) {
@@ -196,7 +200,10 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                     children: [
                       _MovieHeader(movie: widget.movie),
                       const SizedBox(height: 24),
-                      Text('Your rating', style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        'Your rating',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 8),
                       RatingStars(
                         rating: _rating ?? 0,
@@ -210,10 +217,10 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _ratingError!,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: Theme.of(context).colorScheme.error),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
                         ),
                       ],
                       const SizedBox(height: 24),
@@ -238,26 +245,36 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                       const SizedBox(height: 16),
                       FilledButton.icon(
                         key: const Key('save-review'),
-                        onPressed: (_saving || _deleting) ? null : () => _save(existing),
+                        onPressed: (_saving || _deleting)
+                            ? null
+                            : () => _save(existing),
                         icon: _saving
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.save_outlined),
-                        label: Text(existing == null ? 'Save review' : 'Update review'),
+                        label: Text(
+                          existing == null ? 'Save review' : 'Update review',
+                        ),
                       ),
                       if (existing != null) ...[
                         const SizedBox(height: 12),
                         OutlinedButton.icon(
                           key: const Key('delete-review'),
-                          onPressed: (_saving || _deleting) ? null : () => _delete(existing),
+                          onPressed: (_saving || _deleting)
+                              ? null
+                              : () => _delete(existing),
                           icon: _deleting
                               ? const SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Icon(Icons.delete_outline),
                           label: const Text('Delete review'),
@@ -291,7 +308,11 @@ class _MovieHeader extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: url == null
-                  ? Container(color: Theme.of(context).colorScheme.surfaceContainerHighest)
+                  ? Container(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                    )
                   : CachedNetworkImage(imageUrl: url, fit: BoxFit.cover),
             ),
           ),
@@ -306,9 +327,8 @@ class _MovieHeader extends StatelessWidget {
               if (movie.releaseYear != null)
                 Text(
                   '${movie.releaseYear}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).hintColor,
-                      ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: Theme.of(context).hintColor),
                 ),
             ],
           ),

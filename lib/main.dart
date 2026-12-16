@@ -13,8 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 const String tmdbReadToken = String.fromEnvironment('TMDB_READ_TOKEN');
 
 /// Global theme mode notifier. The whole app listens to this.
-final ValueNotifier<ThemeMode> themeModeNotifier =
-    ValueNotifier<ThemeMode>(ThemeMode.system);
+final ValueNotifier<ThemeMode> themeModeNotifier = ValueNotifier<ThemeMode>(
+  ThemeMode.system,
+);
 
 /// SharedPreferences key used to save the theme mode.
 const String kThemeModeKey = 'theme_mode';
@@ -90,7 +91,6 @@ class CineLogApp extends StatelessWidget {
     );
   }
 }
-
 
 /// Screen shown when the TMDB read token is not configured.
 class MissingTokenScreen extends StatelessWidget {

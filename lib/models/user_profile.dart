@@ -1,8 +1,8 @@
+// User profile model stored in Firestore.
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// A CineLog user profile stored in Firestore.
 class UserProfile {
-  /// Creates a [UserProfile].
   const UserProfile({
     required this.uid,
     required this.displayName,
@@ -10,19 +10,11 @@ class UserProfile {
     required this.createdAt,
   });
 
-  /// Firebase user id (also the document id).
   final String uid;
-
-  /// Display name.
   final String displayName;
-
-  /// Short bio (may be empty).
   final String bio;
-
-  /// Account creation time.
   final DateTime? createdAt;
 
-  /// Creates a [UserProfile] from a Firestore map.
   factory UserProfile.fromMap(String uid, Map<String, dynamic> map) {
     return UserProfile(
       uid: uid,
@@ -32,7 +24,6 @@ class UserProfile {
     );
   }
 
-  /// Serializes to a Firestore map.
   Map<String, dynamic> toMap() {
     return {
       'displayName': displayName,

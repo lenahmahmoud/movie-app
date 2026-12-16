@@ -44,16 +44,19 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
       stream: _watchlistService.watchWatchlist(uid),
       builder: (context, snapshot) {
         final items = snapshot.data ?? const <WatchlistItem>[];
-        final planned = items.where((i) => i.status == WatchStatus.planned).toList();
-        final watched = items.where((i) => i.status == WatchStatus.watched).toList()
-          ..sort((a, b) {
-            final aTime = a.watchedAt;
-            final bTime = b.watchedAt;
-            if (aTime == null && bTime == null) return 0;
-            if (aTime == null) return 1;
-            if (bTime == null) return -1;
-            return bTime.compareTo(aTime);
-          });
+        final planned = items
+            .where((i) => i.status == WatchStatus.planned)
+            .toList();
+        final watched =
+            items.where((i) => i.status == WatchStatus.watched).toList()
+              ..sort((a, b) {
+                final aTime = a.watchedAt;
+                final bTime = b.watchedAt;
+                if (aTime == null && bTime == null) return 0;
+                if (aTime == null) return 1;
+                if (bTime == null) return -1;
+                return bTime.compareTo(aTime);
+              });
 
         return DefaultTabController(
           length: 2,
@@ -118,7 +121,10 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
 }
 
 class _WatchlistTabs extends StatelessWidget {
-  const _WatchlistTabs({required this.plannedCount, required this.watchedCount});
+  const _WatchlistTabs({
+    required this.plannedCount,
+    required this.watchedCount,
+  });
   final int plannedCount;
   final int watchedCount;
 
@@ -163,8 +169,12 @@ class _WatchlistTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final year = _yearFromReleaseDate(item.releaseDate);
     final dateFormat = DateFormat.yMMMd();
-    final added = item.addedAt == null ? null : dateFormat.format(item.addedAt!);
-    final watchedOn = item.watchedAt == null ? null : dateFormat.format(item.watchedAt!);
+    final added = item.addedAt == null
+        ? null
+        : dateFormat.format(item.addedAt!);
+    final watchedOn = item.watchedAt == null
+        ? null
+        : dateFormat.format(item.watchedAt!);
 
     return Dismissible(
       key: ValueKey('watchlist-${item.movieId}'),
@@ -255,7 +265,8 @@ class _WatchlistTile extends StatelessWidget {
                           if (year != null)
                             Text(
                               year,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
                                     color: Theme.of(context).hintColor,
                                   ),
                             ),
@@ -264,9 +275,8 @@ class _WatchlistTile extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             item.voteAverage.toStringAsFixed(1),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).hintColor,
-                                ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: Theme.of(context).hintColor),
                           ),
                         ],
                       ),
@@ -274,15 +284,16 @@ class _WatchlistTile extends StatelessWidget {
                       if (added != null)
                         Text(
                           'Added $added',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).hintColor,
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: Theme.of(context).hintColor),
                         ),
-                      if (item.status == WatchStatus.watched && watchedOn != null) ...[
+                      if (item.status == WatchStatus.watched &&
+                          watchedOn != null) ...[
                         const SizedBox(height: 4),
                         Text(
                           'Watched on $watchedOn',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                               ),
                         ),
@@ -317,9 +328,7 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         isWatched ? 'Watched' : 'Planned',
-        style: Theme.of(context)
-            .textTheme
-            .labelMedium
+        style: Theme.of(context).textTheme.labelMedium
             ?.copyWith(color: Theme.of(context).colorScheme.primary),
       ),
     );

@@ -27,8 +27,10 @@ class WatchlistService {
         .orderBy('addedAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((doc) => WatchlistItem.fromMap(doc.data())).toList();
-    });
+          return snapshot.docs
+              .map((doc) => WatchlistItem.fromMap(doc.data()))
+              .toList();
+        });
   }
 
   // Watches one movie's watchlist item.
@@ -131,7 +133,9 @@ class WatchlistService {
         'addedAt': item.addedAt == null
             ? FieldValue.serverTimestamp()
             : Timestamp.fromDate(item.addedAt!),
-        'watchedAt': item.watchedAt == null ? null : Timestamp.fromDate(item.watchedAt!),
+        'watchedAt': item.watchedAt == null
+            ? null
+            : Timestamp.fromDate(item.watchedAt!),
       });
     } on FirebaseException catch (e) {
       throw AppError(friendlyErrorMessage(e), code: e.code);

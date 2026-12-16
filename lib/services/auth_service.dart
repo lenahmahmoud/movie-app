@@ -31,7 +31,11 @@ class AuthService {
 
   /// Registers a new account and creates the Firestore profile document.
   /// If the Firestore write fails, the new Auth user is deleted (rolled back).
-  Future<void> register(String displayName, String email, String password) async {
+  Future<void> register(
+    String displayName,
+    String email,
+    String password,
+  ) async {
     final cleanName = displayName.trim();
     final cleanEmail = email.trim().toLowerCase();
 

@@ -20,9 +20,8 @@ class MovieCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mutedStyle = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: kCineLogMutedText);
+    final mutedStyle = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: kCineLogMutedText);
     return Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

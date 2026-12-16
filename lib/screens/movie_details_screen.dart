@@ -80,10 +80,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       }
       return Scaffold(
         appBar: AppBar(title: const Text('Movie details')),
-        body: ErrorView(
-          message: friendlyErrorMessage(_error!),
-          onRetry: _load,
-        ),
+        body: ErrorView(message: friendlyErrorMessage(_error!), onRetry: _load),
       );
     }
 
@@ -250,9 +247,9 @@ class _BackdropAppBar extends StatelessWidget {
                   Text(
                     movie.voteAverage.toStringAsFixed(1),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -346,7 +343,9 @@ class _MainInfo extends StatelessWidget {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: movie.genres.map((g) => Chip(label: Text(g))).toList(),
+                  children: movie.genres
+                      .map((g) => Chip(label: Text(g)))
+                      .toList(),
                 ),
               ],
             ],
@@ -369,7 +368,11 @@ class _Poster extends StatelessWidget {
         child: Container(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
-          child: Icon(Icons.movie, color: Theme.of(context).hintColor, size: 40),
+          child: Icon(
+            Icons.movie,
+            color: Theme.of(context).hintColor,
+            size: 40,
+          ),
         ),
       );
     }
@@ -385,7 +388,11 @@ class _Poster extends StatelessWidget {
         errorWidget: (_, _, _) => Container(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
-          child: Icon(Icons.movie, color: Theme.of(context).hintColor, size: 40),
+          child: Icon(
+            Icons.movie,
+            color: Theme.of(context).hintColor,
+            size: 40,
+          ),
         ),
       ),
     );
@@ -488,7 +495,9 @@ class _CastCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -549,7 +558,8 @@ class _Initials extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         initials,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: kCineLogPrimaryText),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(color: kCineLogPrimaryText),
       ),
     );
   }
@@ -563,7 +573,8 @@ String _initials(String name) {
       .toList();
   if (parts.isEmpty) return '?';
   if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-  return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
+  return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
+      .toUpperCase();
 }
 
 class _TrailerSection extends StatelessWidget {
@@ -622,18 +633,14 @@ class _CommunitySectionState extends State<_CommunitySection> {
 
   Future<void> _openWriteReview() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => WriteReviewScreen(movie: _asMovie()),
-      ),
+      MaterialPageRoute(builder: (_) => WriteReviewScreen(movie: _asMovie())),
     );
     _reloadSummary();
   }
 
   Future<void> _openAllReviews() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => MovieReviewsScreen(movie: _asMovie()),
-      ),
+      MaterialPageRoute(builder: (_) => MovieReviewsScreen(movie: _asMovie())),
     );
     _reloadSummary();
   }
@@ -679,7 +686,10 @@ class _CommunitySectionState extends State<_CommunitySection> {
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
-                  TextButton(onPressed: _reloadSummary, child: const Text('Retry')),
+                  TextButton(
+                    onPressed: _reloadSummary,
+                    child: const Text('Retry'),
+                  ),
                 ],
               );
             }
@@ -687,7 +697,9 @@ class _CommunitySectionState extends State<_CommunitySection> {
             if (summary.count == 0) {
               return Text(
                 'No reviews yet',
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.hintColor,
+                ),
               );
             }
             return Row(
@@ -762,7 +774,9 @@ class _CommunitySectionState extends State<_CommunitySection> {
                       stream: _reviewService.watchMine(uid, widget.movie.id),
                       builder: (context, snapshot) {
                         final mine = snapshot.data;
-                        final label = mine == null ? 'Write a review' : 'Edit your review';
+                        final label = mine == null
+                            ? 'Write a review'
+                            : 'Edit your review';
                         return FilledButton(
                           onPressed: _openWriteReview,
                           child: Text(label),
@@ -791,26 +805,28 @@ class _WatchlistActionAreaState extends State<_WatchlistActionArea> {
   bool _isBusy = false;
 
   Movie get _asMovie => Movie(
-        id: widget.movie.id,
-        title: widget.movie.title,
-        posterPath: widget.movie.posterPath,
-        backdropPath: widget.movie.backdropPath,
-        overview: widget.movie.overview,
-        releaseDate: widget.movie.releaseDate,
-        voteAverage: widget.movie.voteAverage,
-      );
+    id: widget.movie.id,
+    title: widget.movie.title,
+    posterPath: widget.movie.posterPath,
+    backdropPath: widget.movie.backdropPath,
+    overview: widget.movie.overview,
+    releaseDate: widget.movie.releaseDate,
+    voteAverage: widget.movie.voteAverage,
+  );
 
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showError(Object error) {
     if (!mounted) return;
     final message = friendlyErrorMessage(error);
     ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _runAction(Future<void> Function(String uid) action) async {
@@ -846,7 +862,11 @@ class _WatchlistActionAreaState extends State<_WatchlistActionArea> {
 
   Future<void> _setPlanned() async {
     await _runAction((uid) async {
-      await _watchlistService.setStatus(uid, widget.movie.id, WatchStatus.planned);
+      await _watchlistService.setStatus(
+        uid,
+        widget.movie.id,
+        WatchStatus.planned,
+      );
       _showMessage('Moved to planned');
     });
   }
@@ -954,7 +974,9 @@ class _WatchlistActionAreaState extends State<_WatchlistActionArea> {
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.check_circle_outline),
                         label: const Text('Mark as watched'),
@@ -1083,9 +1105,7 @@ class _WhereToWatchSectionState extends State<_WhereToWatchSection> {
         else if (_data == null || !_data!.hasAnyProvider)
           Text(
             'No streaming info available for your region.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.hintColor,
-            ),
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
           )
         else ...[
           if (_data!.flatrate.isNotEmpty)
@@ -1115,9 +1135,9 @@ class _WhereToWatchSectionState extends State<_WhereToWatchSection> {
     if (uri == null) return;
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the link.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Could not open the link.')));
     }
   }
 }

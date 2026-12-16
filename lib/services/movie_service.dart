@@ -47,7 +47,10 @@ class MovieService {
     } on DioException catch (e) {
       // Convert to AppError so screens show a friendly message.
       if (e.response?.statusCode == 404) {
-        throw const AppError('The requested item was not found.', code: 'not-found');
+        throw const AppError(
+          'The requested item was not found.',
+          code: 'not-found',
+        );
       }
       if (e.response?.statusCode == 401) {
         throw const AppError('TMDB token is invalid', code: 'unauthorized');
@@ -98,7 +101,9 @@ class MovieService {
         genres.add(Genre.fromJson(item));
       } else if (item is Map) {
         genres.add(
-          Genre.fromJson(item.map((key, value) => MapEntry(key.toString(), value))),
+          Genre.fromJson(
+            item.map((key, value) => MapEntry(key.toString(), value)),
+          ),
         );
       }
     }
@@ -120,7 +125,8 @@ class MovieService {
       'primary_release_year': ?year,
       if (minRating != null && minRating > 0) 'vote_average.gte': minRating,
       if (sortBy != null && sortBy.isNotEmpty) 'sort_by': sortBy,
-      if (minVoteCount != null && minVoteCount > 0) 'vote_count.gte': minVoteCount,
+      if (minVoteCount != null && minVoteCount > 0)
+        'vote_count.gte': minVoteCount,
     };
     final data = await _getJson('/discover/movie', query: query);
     return MoviePage.fromJson(data);

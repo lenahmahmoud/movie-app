@@ -80,12 +80,14 @@ class _MovieReviewsScreenState extends State<MovieReviewsScreen> {
                 EmptyView(
                   icon: Icons.rate_review_outlined,
                   title: 'No reviews yet',
-                  subtitle: 'Be the first to share your thoughts about this movie.',
+                  subtitle:
+                      'Be the first to share your thoughts about this movie.',
                   action: FilledButton(
                     onPressed: () async {
                       await Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => WriteReviewScreen(movie: widget.movie),
+                          builder: (_) =>
+                              WriteReviewScreen(movie: widget.movie),
                         ),
                       );
                       _reloadSummary();
@@ -105,7 +107,8 @@ class _MovieReviewsScreenState extends State<MovieReviewsScreen> {
                           ? () async {
                               await Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (_) => WriteReviewScreen(movie: widget.movie),
+                                  builder: (_) =>
+                                      WriteReviewScreen(movie: widget.movie),
                                 ),
                               );
                               _reloadSummary();
@@ -154,7 +157,9 @@ class _SummaryHeader extends StatelessWidget {
             if (count == 0)
               Text(
                 'No reviews yet',
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.hintColor,
+                ),
               )
             else
               Row(

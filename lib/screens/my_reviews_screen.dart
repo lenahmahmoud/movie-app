@@ -56,7 +56,8 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                     subtitle: 'Movies you review will appear here.',
                     action: FilledButton(
                       onPressed: () {
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           final ctx = navigatorKey.currentContext;
                           if (ctx != null) {
@@ -121,22 +122,22 @@ class _MyReviewTileState extends State<_MyReviewTile> {
       await _reviewService.deleteReview(uid, widget.review.movieId);
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Review deleted')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Review deleted')));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final review = widget.review;
-    final date = review.createdAt == null ? null : DateFormat.yMMMd().format(review.createdAt!);
+    final date = review.createdAt == null
+        ? null
+        : DateFormat.yMMMd().format(review.createdAt!);
     final posterUrl = review.moviePosterPath == null
         ? null
         : '${Constants.tmdbImageBaseUrl}${Constants.imageSizeW185}${review.moviePosterPath}';
@@ -178,9 +179,14 @@ class _MyReviewTileState extends State<_MyReviewTile> {
                       borderRadius: BorderRadius.circular(8),
                       child: posterUrl == null
                           ? Container(
-                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
                             )
-                          : CachedNetworkImage(imageUrl: posterUrl, fit: BoxFit.cover),
+                          : CachedNetworkImage(
+                              imageUrl: posterUrl,
+                              fit: BoxFit.cover,
+                            ),
                     ),
                   ),
                 ),
@@ -189,16 +195,18 @@ class _MyReviewTileState extends State<_MyReviewTile> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(review.movieTitle, style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        review.movieTitle,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 6),
                       RatingStars(rating: review.rating, size: 16),
                       if (date != null) ...[
                         const SizedBox(height: 6),
                         Text(
                           date,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).hintColor,
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: Theme.of(context).hintColor),
                         ),
                       ],
                     ],

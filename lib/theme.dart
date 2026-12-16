@@ -110,11 +110,15 @@ ThemeData darkTheme() {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: kCineLogDarkMutedText.withValues(alpha: 0.4)),
+        borderSide: BorderSide(
+          color: kCineLogDarkMutedText.withValues(alpha: 0.4),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        borderSide: BorderSide(color: kCineLogDarkMutedText.withValues(alpha: 0.4)),
+        borderSide: BorderSide(
+          color: kCineLogDarkMutedText.withValues(alpha: 0.4),
+        ),
       ),
       focusedBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),

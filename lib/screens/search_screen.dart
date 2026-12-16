@@ -1,4 +1,4 @@
-﻿// Search screen for finding movies on TMDB.
+// Search screen for finding movies on TMDB.
 // Supports debounce, filters, pagination, and loading/empty/error states.
 // ignore_for_file: deprecated_member_use
 
@@ -113,10 +113,8 @@ class _SearchScreenState extends State<SearchScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => _SearchFiltersSheet(
-        initial: _filters,
-        genres: _genres,
-      ),
+      builder: (context) =>
+          _SearchFiltersSheet(initial: _filters, genres: _genres),
     );
     if (result is SearchFilters) {
       setState(() => _filters = result);
@@ -153,7 +151,11 @@ class _SearchScreenState extends State<SearchScreen> {
     });
 
     try {
-      final result = await _requestMovies(query: query, filters: filters, page: page);
+      final result = await _requestMovies(
+        query: query,
+        filters: filters,
+        page: page,
+      );
 
       // Ignore outdated responses.
       if (token != _requestToken) return;
@@ -208,7 +210,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   List<Movie> _applyClientFilters(List<Movie> items, SearchFilters filters) {
     var filtered = items.where((movie) {
-      if (filters.genreId != null && !movie.genreIds.contains(filters.genreId)) {
+      if (filters.genreId != null &&
+          !movie.genreIds.contains(filters.genreId)) {
         return false;
       }
       if (filters.year != null && movie.releaseYear != filters.year) {
@@ -377,10 +380,7 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     if (_error != null && _items.isEmpty) {
-      return ErrorView(
-        message: friendlyErrorMessage(_error!),
-        onRetry: _retry,
-      );
+      return ErrorView(message: friendlyErrorMessage(_error!), onRetry: _retry);
     }
 
     if (_items.isEmpty) {
@@ -534,7 +534,10 @@ class _SearchFiltersSheetState extends State<_SearchFiltersSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Filters & sort', style: theme.textTheme.titleLarge),
+                    child: Text(
+                      'Filters & sort',
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ),
                   TextButton(
                     onPressed: () {
@@ -558,15 +561,9 @@ class _SearchFiltersSheetState extends State<_SearchFiltersSheet> {
                 isExpanded: true,
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 items: [
-                  const DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text('Any'),
-                  ),
+                  const DropdownMenuItem<int?>(value: null, child: Text('Any')),
                   for (final g in widget.genres)
-                    DropdownMenuItem<int?>(
-                      value: g.id,
-                      child: Text(g.name),
-                    ),
+                    DropdownMenuItem<int?>(value: g.id, child: Text(g.name)),
                 ],
                 onChanged: (value) => setState(() => _genreId = value),
               ),
@@ -578,15 +575,9 @@ class _SearchFiltersSheetState extends State<_SearchFiltersSheet> {
                 isExpanded: true,
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 items: [
-                  const DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text('Any'),
-                  ),
+                  const DropdownMenuItem<int?>(value: null, child: Text('Any')),
                   for (final y in years)
-                    DropdownMenuItem<int?>(
-                      value: y,
-                      child: Text('$y'),
-                    ),
+                    DropdownMenuItem<int?>(value: y, child: Text('$y')),
                 ],
                 onChanged: (value) => setState(() => _year = value),
               ),
@@ -615,17 +606,20 @@ class _SearchFiltersSheetState extends State<_SearchFiltersSheet> {
                   ChoiceChip(
                     label: const Text('Popularity'),
                     selected: _sortBy == SearchSortBy.popularity,
-                    onSelected: (_) => setState(() => _sortBy = SearchSortBy.popularity),
+                    onSelected: (_) =>
+                        setState(() => _sortBy = SearchSortBy.popularity),
                   ),
                   ChoiceChip(
                     label: const Text('Rating'),
                     selected: _sortBy == SearchSortBy.rating,
-                    onSelected: (_) => setState(() => _sortBy = SearchSortBy.rating),
+                    onSelected: (_) =>
+                        setState(() => _sortBy = SearchSortBy.rating),
                   ),
                   ChoiceChip(
                     label: const Text('Release date'),
                     selected: _sortBy == SearchSortBy.releaseDate,
-                    onSelected: (_) => setState(() => _sortBy = SearchSortBy.releaseDate),
+                    onSelected: (_) =>
+                        setState(() => _sortBy = SearchSortBy.releaseDate),
                   ),
                 ],
               ),
@@ -672,4 +666,3 @@ class _SearchFiltersSheetState extends State<_SearchFiltersSheet> {
     );
   }
 }
-
