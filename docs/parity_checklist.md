@@ -77,20 +77,20 @@ Goal: the simplified rewrite must look and behave exactly the same to the user.
 - [x] Trailer button "Watch trailer" opens YouTube external; SnackBar "Could not open the trailer." on failure.
 - [ ] Community section: real reviews (placeholder shown in Stage 2 by design; Stage 4).
 - [x] Where to watch section preserved.
-- [ ] Watchlist action area (placeholder shown in Stage 2 by design; Stage 3).
+- [x] Watchlist action area (Stage 3): Add/Mark as watched/Watched/Remove with labels, spinners, Undo restore.
 
 ## Stage 3 â€” watchlist
-- [ ] Details action bar states: not in watchlist => "Add to watchlist" + "Mark as watched"; planned => "Mark as watched" + "Remove"; watched => "Watched" (toggles to planned) + "Remove".
-- [ ] Loading spinners on actions, disabled while loading.
-- [ ] Remove shows SnackBar "Removed from watchlist" with Undo restoring same status and addedAt.
-- [ ] Add/mark watched success SnackBars: "Added to watchlist", "Marked as watched", "Moved to planned".
-- [ ] Not signed in message: "Please sign in to use your watchlist."
-- [ ] Watchlist screen: AppBar "My Watchlist", 2 tabs "Want to watch (n)" / "Watched (n)".
-- [ ] Planned empty: bookmark icon, "Your watchlist is empty", "Discover movies and save the ones you want to watch.", "Explore movies" button to Search tab.
-- [ ] Watched empty: check_circle_outline, "You haven't marked any movies as watched yet.", "Movies you mark as watched will appear here."
-- [ ] Item: poster, title, year, star + vote, "Added <date>", watched date when watched, status chip Planned/Watched, chevron.
-- [ ] Swipe to remove with confirm dialog "Remove from watchlist?" / "Remove \"title\"..." Cancel/Remove, Undo SnackBar "Removed \"title\"".
-- [ ] Watched list sorted by watchedAt desc (nulls last).
+- [x] Details action bar states: not in watchlist => "Add to watchlist" + "Mark as watched"; planned => "Mark as watched" + "Remove"; watched => "Watched" (toggles to planned) + "Remove".
+- [x] Loading spinners on actions, disabled while loading.
+- [x] Remove shows SnackBar "Removed from watchlist" with Undo restoring same status and addedAt.
+- [x] Add/mark watched success SnackBars: "Added to watchlist", "Marked as watched", "Moved to planned".
+- [x] Not signed in message: "Please sign in to use your watchlist."
+- [x] Watchlist screen: AppBar "My Watchlist", 2 tabs "Want to watch (n)" / "Watched (n)".
+- [x] Planned empty: bookmark icon, "Your watchlist is empty", "Discover movies and save the ones you want to watch.", "Explore movies" button to Search tab.
+- [x] Watched empty: check_circle_outline, "You haven't marked any movies as watched yet.", "Movies you mark as watched will appear here."
+- [x] Item: poster, title, year, star + vote, "Added <date>", watched date when watched, status chip Planned/Watched, chevron.
+- [x] Swipe to remove with confirm dialog "Remove from watchlist?" / "Remove \"title\"..." Cancel/Remove, Undo SnackBar "Removed \"title\"".
+- [x] Watched list sorted by watchedAt desc (nulls last).
 
 ## Stage 4 â€” reviews
 - [ ] Details community block shows summary/loading/error/retry, up to 3 previews, "No reviews yet" when count 0.

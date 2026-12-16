@@ -1,16 +1,20 @@
 // Movie details screen: shows full movie info from TMDB.
-// Watchlist and reviews blocks are placeholders until Stage 3/4.
+// Reviews block is a placeholder until Stage 4.
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinelog/constants.dart';
 import 'package:cinelog/errors.dart';
+import 'package:cinelog/models/movie.dart';
 import 'package:cinelog/models/movie_details.dart';
 import 'package:cinelog/models/watch_provider.dart';
+import 'package:cinelog/models/watchlist_item.dart';
 import 'package:cinelog/services/movie_service.dart';
+import 'package:cinelog/services/watchlist_service.dart';
 import 'package:cinelog/theme.dart';
 import 'package:cinelog/widgets/error_view.dart';
 import 'package:cinelog/widgets/loading_view.dart';
 import 'package:cinelog/widgets/rating_stars.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -166,7 +170,7 @@ class _MovieDetailsBodyState extends State<_MovieDetailsBody> {
                   const SizedBox(height: 16),
                   _WhereToWatchSection(movieId: movie.id),
                   const SizedBox(height: 16),
-                  _WatchlistPlaceholder(),
+                  _WatchlistActionArea(movie: movie),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -606,21 +610,227 @@ class _CommunityPlaceholder extends StatelessWidget {
   }
 }
 
-// Stage 3 will replace this with real watchlist actions.
-class _WatchlistPlaceholder extends StatelessWidget {
+// Watchlist action buttons for the details screen.
+class _WatchlistActionArea extends StatefulWidget {
+  const _WatchlistActionArea({required this.movie});
+  final MovieDetails movie;
+
+  @override
+  State<_WatchlistActionArea> createState() => _WatchlistActionAreaState();
+}
+
+class _WatchlistActionAreaState extends State<_WatchlistActionArea> {
+  final WatchlistService _watchlistService = WatchlistService();
+  bool _isBusy = false;
+
+  Movie get _asMovie => Movie(
+        id: widget.movie.id,
+        title: widget.movie.title,
+        posterPath: widget.movie.posterPath,
+        backdropPath: widget.movie.backdropPath,
+        overview: widget.movie.overview,
+        releaseDate: widget.movie.releaseDate,
+        voteAverage: widget.movie.voteAverage,
+      );
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showError(Object error) {
+    if (!mounted) return;
+    final message = friendlyErrorMessage(error);
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _runAction(Future<void> Function(String uid) action) async {
+    if (_isBusy) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      _showMessage('Please sign in to use your watchlist.');
+      return;
+    }
+    setState(() => _isBusy = true);
+    try {
+      await action(uid);
+    } catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _add() async {
+    await _runAction((uid) async {
+      await _watchlistService.addToWatchlist(uid, _asMovie);
+      _showMessage('Added to watchlist');
+    });
+  }
+
+  Future<void> _markAsWatched() async {
+    await _runAction((uid) async {
+      await _watchlistService.markAsWatched(uid, _asMovie);
+      _showMessage('Marked as watched');
+    });
+  }
+
+  Future<void> _setPlanned() async {
+    await _runAction((uid) async {
+      await _watchlistService.setStatus(uid, widget.movie.id, WatchStatus.planned);
+      _showMessage('Moved to planned');
+    });
+  }
+
+  Future<void> _remove(WatchlistItem item) async {
+    if (_isBusy) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      _showMessage('Please sign in to use your watchlist.');
+      return;
+    }
+    setState(() => _isBusy = true);
+    try {
+      await _watchlistService.remove(uid, widget.movie.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Removed from watchlist'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              _watchlistService.restore(uid, item);
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Watchlist', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        Text(
-          'Watchlist actions coming in Stage 3.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).hintColor,
-              ),
-        ),
+        if (uid == null)
+          ElevatedButton.icon(
+            key: const Key('watchlist-add'),
+            onPressed: _isBusy
+                ? null
+                : () => _showMessage('Please sign in to use your watchlist.'),
+            icon: const Icon(Icons.bookmark_add_outlined),
+            label: const Text('Add to watchlist'),
+          )
+        else
+          StreamBuilder<WatchlistItem?>(
+            stream: _watchlistService.watchItem(uid, widget.movie.id),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: LinearProgressIndicator(),
+                );
+              }
+              if (snapshot.hasError) {
+                return Text(
+                  friendlyErrorMessage(snapshot.error!),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                );
+              }
+
+              final item = snapshot.data;
+              if (item == null) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ElevatedButton.icon(
+                      key: const Key('watchlist-add'),
+                      onPressed: _isBusy ? null : _add,
+                      icon: _isBusy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.bookmark_add_outlined),
+                      label: const Text('Add to watchlist'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: const Key('watchlist-mark-watched'),
+                      onPressed: _isBusy ? null : _markAsWatched,
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('Mark as watched'),
+                    ),
+                  ],
+                );
+              }
+
+              if (item.status == WatchStatus.planned) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        key: const Key('watchlist-mark-watched'),
+                        onPressed: _isBusy ? null : _markAsWatched,
+                        icon: _isBusy
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.check_circle_outline),
+                        label: const Text('Mark as watched'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    OutlinedButton.icon(
+                      key: const Key('watchlist-remove'),
+                      onPressed: _isBusy ? null : () => _remove(item),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Remove'),
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      key: const Key('watchlist-watched'),
+                      onPressed: _isBusy ? null : _setPlanned,
+                      icon: _isBusy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check_circle),
+                      label: const Text('Watched'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  OutlinedButton.icon(
+                    key: const Key('watchlist-remove-watched'),
+                    onPressed: _isBusy ? null : () => _remove(item),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Remove'),
+                  ),
+                ],
+              );
+            },
+          ),
       ],
     );
   }
