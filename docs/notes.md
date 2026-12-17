@@ -7,7 +7,6 @@ This simplified version uses only Flutter built-in state management:
 - `setState` for screen state
 - `StreamBuilder` for Firebase Auth / Firestore streams
 - `FutureBuilder` for one-time async loads (for example rating summary)
-- one global `ValueNotifier<ThemeMode>` for the app theme (saved in SharedPreferences)
 
 No Riverpod, no Provider package, no Bloc, no GetX, and no go_router.
 
@@ -20,6 +19,7 @@ No Riverpod, no Provider package, no Bloc, no GetX, and no go_router.
 - The TMDB token is read with `String.fromEnvironment('TMDB_READ_TOKEN')`.
 - `env.json` is not committed.
 - Firestore data model and collection/field names are unchanged.
+- The app uses a single dark theme (no theme switching or stored theme preference).
 
 ## Firebase / data
 
@@ -31,5 +31,5 @@ No Riverpod, no Provider package, no Bloc, no GetX, and no go_router.
 ## Manual checks still needed
 
 - Run the app on an emulator with a real TMDB token and Firebase project.
-- Verify sign in/register, movie browsing/search/details, watchlist, reviews, profile edit, theme persistence, sign out, and delete account.
+- Verify sign in/register, movie browsing/search/details, watchlist, reviews, profile, sign out, and delete account.
 - Confirm Firestore rules/indexes in the Firebase project if needed.

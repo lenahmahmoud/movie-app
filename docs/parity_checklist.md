@@ -1,7 +1,7 @@
 ﻿# CineLog parity checklist
 
 Source of truth: `old_code/lib_old/` (original Riverpod/go_router version).
-Goal: the simplified rewrite must look and behave exactly the same to the user.
+This checklist was used during the simplified rewrite. Items below reflect the current simplified app.
 
 ## Stage 1 â€” foundation + authentication
 
@@ -44,40 +44,34 @@ Goal: the simplified rewrite must look and behave exactly the same to the user.
 - [x] Default Material page transitions (no go_router custom transitions).
 
 ### Theme
-- [x] Dark and light themes use same colors/shapes as before (dark: bg 0xFF0B1120, surface 0xFF151F32, elevated 0xFF1E2D45, accent 0xFF3B82F6; light: purple 0xFF8B5CF6, bg 0xFFF9FAFB).
-- [x] Theme mode persisted in SharedPreferences key `theme_mode` (values system/light/dark), loaded before runApp.
+- [x] App uses a single dark theme (no light theme and no theme switching).
 
-## Stage 2 â€” movies from TMDB
+## Stage 2 — movies from TMDB
 ### Home
 - [x] AppBar "CineLog".
-- [x] Pull-to-refresh refreshes trending/now playing/popular/top rated/genres.
-- [x] Genre chips row (HomeGenreChips) with selected genre filtering.
-- [x] When selected genre has no matches across loaded sections (and none loading/error-empty case) shows "No movies in this genre right now." / "Try another genre or check back later." with movie_filter_outlined icon.
-- [x] Hero banner: featured first trending movie (or first matching genre) with backdrop, gradient, "Featured" label, title, star rating, year; taps to movie details. Loading shows card-sized loading; error hides hero.
+- [x] Pull-to-refresh refreshes trending/now playing/popular/top rated.
+- [x] Hero banner: featured first trending movie with backdrop, gradient, "Featured" label, title, star rating, year; taps to movie details. Loading shows card-sized loading; error hides hero.
 - [x] Sections: "Trending This Week", "Now Playing", "Popular", "Top Rated" each with own loading/error/retry/empty states; independent failures.
-- [x] Empty section: "No movies found" / "Check back later for new titles." (hidden when genre-filtered and no match).
+- [x] Empty section: "No movies found" / "Check back later for new titles."
 - [x] Horizontal movie lists, cards tappable to details.
 
 ### Search
 - [x] AppBar "Search".
 - [x] Search field hint "Search movies...", prefix search icon, clear button when text not empty, textInputAction search.
-- [x] Filters button (tune icon) opens filter sheet; active filter shows small primary dot.
-- [x] Idle state (query < 2 chars and no active filters): "Search for a movie" / "Type at least 2 characters to start searching."
+- [x] Idle state (query < 2 chars): "Search for a movie" / "Type at least 2 characters to start searching."
 - [x] 500ms debounce, min 2 chars, old responses ignored.
-- [x] Loading/error/empty states. Empty with query: `No movies found for '...'` / "Try a different search term.". Empty with filters: "No movies match your filters." / "Try adjusting or resetting your filters."
-- [x] Grid 2 columns (<700px) or 3 columns; aspect ratio 0.54; pagination near end; loading-more indicator.
+- [x] Loading/error/empty states. Empty with query: `No movies found for '...'` / "Try a different search term."
+- [x] Grid 2 columns (<700px) or 3 columns; aspect ratio 0.48; pagination near end; loading-more indicator.
 - [x] Tap card opens details. Scroll dismisses keyboard.
 
 ### Movie details
 - [x] Loading: AppBar "Movie details" + loading. Not found: "Movie not found" screen with back button.
 - [x] Sliver app bar with backdrop image, title, back button, rating badge.
-- [x] Main info: poster, title, year â€¢ runtime, stars + numeric vote, vote count, tagline, genres chips.
+- [x] Main info: poster, title, year/runtime, stars + numeric vote, vote count, tagline, genres chips.
 - [x] Overview with "Read more"/"Read less" (threshold >160 chars), "No overview available." when empty.
 - [x] Cast horizontal list with avatar/initials, name, character; "No cast information available." when empty.
-- [x] Trailer button "Watch trailer" opens YouTube external; SnackBar "Could not open the trailer." on failure.
-- [x] Community section: real reviews (summary/previews/buttons wired to review screens).
-- [x] Where to watch section preserved.
-- [x] Watchlist action area (Stage 3): Add/Mark as watched/Watched/Remove with labels, spinners, Undo restore.
+- [x] Community section: reviews summary/previews/buttons wired to review screens.
+- [x] Watchlist action area: Add/Mark as watched/Watched/Remove with labels, spinners, Undo restore.
 
 ## Stage 3 â€” watchlist
 - [x] Details action bar states: not in watchlist => "Add to watchlist" + "Mark as watched"; planned => "Mark as watched" + "Remove"; watched => "Watched" (toggles to planned) + "Remove".
@@ -101,15 +95,14 @@ Goal: the simplified rewrite must look and behave exactly the same to the user.
 - [x] Movie Reviews screen: title = movie title, summary header, own review sorted first, "You" marker/edit on own card, empty state with "Write a review".
 - [x] My Reviews: "My Reviews" title, empty state with "Find a movie" to search, delete via swipe confirm and popup menu, SnackBar "Review deleted".
 
-## Stage 5 â€” profile, settings, cleanup
+## Stage 5 — profile, settings, cleanup
 - [x] Profile: avatar with initials/color, display name, bio, email, "Member since <Month Year>", stats Watched/Want to watch/Reviews.
-- [x] Buttons: "Edit profile", "My reviews", "Settings".
-- [x] Edit Profile: display name max 40, bio max 160, Save disabled when unchanged/invalid/saving, progress "Saving profile and updating your reviews...", SnackBar "Profile updated".
-- [x] Settings: Appearance System/Light/Dark segmented button; About card "CineLog v1.0.0" + TMDB attribution sentence.
+- [x] Buttons: "My reviews", "Settings".
+- [x] Settings: only Sign out and Delete account.
 - [x] Sign out confirm dialog "Sign out?" / "You can sign back in later." Cancel/Sign out.
 - [x] Delete account flow: confirm dialog -> password dialog -> reauthenticate -> delete data -> delete auth user; loading indicators; specific error messages; SnackBar "Account deleted".
 - [x] Sign out/delete returns to Login and clears stack.
-- [x] old_code removed, no test/ folder, README/docs updated, docs/code_map.md created.
+- [x] README/docs updated.
 - [x] No Riverpod/go_router left, no secret in repo, flutter analyze clean.
 
 

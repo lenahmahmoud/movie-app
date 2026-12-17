@@ -1,6 +1,5 @@
-// Settings screen: theme, about, sign out, and delete account.
+// Settings screen: sign out and delete account.
 
-import 'package:cinelog/constants.dart';
 import 'package:cinelog/errors.dart';
 import 'package:cinelog/main.dart';
 import 'package:cinelog/services/auth_service.dart';
@@ -45,8 +44,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
@@ -92,8 +92,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final ctx = navigatorKey.currentContext;
       if (ctx != null && ctx.mounted) {
         ScaffoldMessenger.of(ctx).clearSnackBars();
-        ScaffoldMessenger.of(ctx)
-            .showSnackBar(const SnackBar(content: Text('Account deleted')));
+        ScaffoldMessenger.of(
+          ctx,
+        ).showSnackBar(const SnackBar(content: Text('Account deleted')));
       }
     }
   }
@@ -102,98 +103,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ValueListenableBuilder<ThemeMode>(
-        valueListenable: themeModeNotifier,
-        builder: (context, mode, _) {
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                'Appearance',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              SegmentedButton<ThemeMode>(
-                segments: const [
-                  ButtonSegment(value: ThemeMode.system, label: Text('System')),
-                  ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-                  ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          OutlinedButton.icon(
+            onPressed: _deleting ? null : _confirmSignOut,
+            icon: const Icon(Icons.logout),
+            label: const Text('Sign out'),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Danger zone',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Deleting your account is permanent and removes your profile, watchlist, and reviews.',
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                      foregroundColor: Theme.of(context).colorScheme.onError,
+                    ),
+                    onPressed: _deleting ? null : _startDeleteFlow,
+                    icon: _deleting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.delete_forever),
+                    label: Text(_deleting ? 'Deleting...' : 'Delete account'),
+                  ),
                 ],
-                selected: {mode},
-                onSelectionChanged: (s) {
-                  themeModeNotifier.value = s.first;
-                  saveThemeMode(s.first);
-                },
               ),
-              const SizedBox(height: 24),
-              Text('About', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('CineLog v${Constants.appVersion}'),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'This product uses the TMDB API but is not endorsed or certified by TMDB.',
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: _deleting ? null : _confirmSignOut,
-                icon: const Icon(Icons.logout),
-                label: const Text('Sign out'),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Danger zone',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: Theme.of(context).colorScheme.error),
-              ),
-              const SizedBox(height: 8),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Deleting your account is permanent and removes your profile, watchlist, and reviews.',
-                      ),
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.error,
-                          foregroundColor: Theme.of(context)
-                              .colorScheme
-                              .onError,
-                        ),
-                        onPressed: _deleting ? null : _startDeleteFlow,
-                        icon: _deleting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.delete_forever),
-                        label: Text(
-                          _deleting ? 'Deleting...' : 'Delete account',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }

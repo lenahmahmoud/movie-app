@@ -11,7 +11,6 @@ This project uses only Flutter's built-in state management:
 - `setState` for screen state
 - `StreamBuilder` for Firebase/Auth/Firestore streams
 - `FutureBuilder` for one-time async loads
-- one global `ValueNotifier<ThemeMode>` for the app theme
 
 No Riverpod, no Provider package, no Bloc, no GetX, and no go_router.
 
@@ -20,7 +19,7 @@ No Riverpod, no Provider package, no Bloc, no GetX, and no go_router.
 - Flutter / Dart
 - Firebase Auth (email/password only) + Cloud Firestore
 - TMDB API (Dio)
-- cached_network_image, shared_preferences, intl, url_launcher
+- cached_network_image, intl
 
 ## Prerequisites
 
@@ -64,7 +63,7 @@ flutter analyze
 
 ```text
 lib/
-  main.dart            # App entry point, Firebase init, theme loading, MaterialApp
+  main.dart            # App entry point, Firebase init, MaterialApp
   firebase_options.dart
   constants.dart
   theme.dart

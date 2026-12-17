@@ -43,9 +43,6 @@ class Constants {
   /// Maximum display name length (inclusive).
   static const int displayNameMaxLength = 40;
 
-  /// Maximum bio length (inclusive).
-  static const int bioMaxLength = 160;
-
   /// Maximum review text length (inclusive).
   static const int reviewTextMaxLength = 2000;
 

@@ -4,10 +4,8 @@
 import 'package:cinelog/constants.dart';
 import 'package:cinelog/errors.dart';
 import 'package:cinelog/main.dart';
-import 'package:cinelog/models/genre.dart';
 import 'package:cinelog/models/movie.dart';
 import 'package:cinelog/models/movie_details.dart';
-import 'package:cinelog/models/watch_provider.dart';
 import 'package:dio/dio.dart';
 
 class MovieService {
@@ -91,60 +89,11 @@ class MovieService {
     return MoviePage.fromJson(data);
   }
 
-  Future<List<Genre>> getGenres() async {
-    final data = await _getJson('/genre/movie/list');
-    final raw = data['genres'];
-    if (raw is! List) return const <Genre>[];
-    final genres = <Genre>[];
-    for (final item in raw) {
-      if (item is Map<String, dynamic>) {
-        genres.add(Genre.fromJson(item));
-      } else if (item is Map) {
-        genres.add(
-          Genre.fromJson(
-            item.map((key, value) => MapEntry(key.toString(), value)),
-          ),
-        );
-      }
-    }
-    return genres;
-  }
-
-  Future<MoviePage> discoverMovies({
-    int page = 1,
-    int? genreId,
-    int? year,
-    double? minRating,
-    String? sortBy,
-    int? minVoteCount,
-  }) async {
-    final query = <String, dynamic>{
-      'page': page,
-      'include_adult': false,
-      'with_genres': ?genreId,
-      'primary_release_year': ?year,
-      if (minRating != null && minRating > 0) 'vote_average.gte': minRating,
-      if (sortBy != null && sortBy.isNotEmpty) 'sort_by': sortBy,
-      if (minVoteCount != null && minVoteCount > 0)
-        'vote_count.gte': minVoteCount,
-    };
-    final data = await _getJson('/discover/movie', query: query);
-    return MoviePage.fromJson(data);
-  }
-
   Future<MovieDetails> getMovieDetails(int id) async {
     final data = await _getJson(
       '/movie/$id',
-      query: {'append_to_response': 'credits,videos'},
+      query: {'append_to_response': 'credits'},
     );
     return MovieDetails.fromJson(data);
-  }
-
-  Future<WatchProviderCountry?> getWatchProviders(int id) async {
-    final data = await _getJson('/movie/$id/watch/providers');
-    return WatchProviderCountry.fromTmdbResults(
-      data,
-      region: watchProvidersRegion,
-    );
   }
 }

@@ -1,5 +1,4 @@
-﻿// Movie details screen: shows full movie info from TMDB.
-// Reviews block is a placeholder until Stage 4.
+// Movie details screen: shows full movie info from TMDB.
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinelog/constants.dart';
@@ -7,7 +6,6 @@ import 'package:cinelog/errors.dart';
 import 'package:cinelog/models/movie.dart';
 import 'package:cinelog/models/movie_details.dart';
 import 'package:cinelog/models/review.dart';
-import 'package:cinelog/models/watch_provider.dart';
 import 'package:cinelog/models/watchlist_item.dart';
 import 'package:cinelog/screens/movie_reviews_screen.dart';
 import 'package:cinelog/screens/write_review_screen.dart';
@@ -21,7 +19,6 @@ import 'package:cinelog/widgets/rating_stars.dart';
 import 'package:cinelog/widgets/review_card.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   const MovieDetailsScreen({super.key, required this.movieId});
@@ -166,11 +163,7 @@ class _MovieDetailsBodyState extends State<_MovieDetailsBody> {
                   const SizedBox(height: 24),
                   _CastSection(cast: movie.cast),
                   const SizedBox(height: 24),
-                  _TrailerSection(movie: movie),
-                  const SizedBox(height: 24),
                   _CommunitySection(movie: movie),
-                  const SizedBox(height: 16),
-                  _WhereToWatchSection(movieId: movie.id),
                   const SizedBox(height: 16),
                   _WatchlistActionArea(movie: movie),
                   const SizedBox(height: 24),
@@ -304,7 +297,7 @@ class _MainInfo extends StatelessWidget {
               if (metaParts.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
-                  metaParts.join(' â€¢ '),
+                  metaParts.join(' • '),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).hintColor,
                   ),
@@ -577,35 +570,6 @@ String _initials(String name) {
       .toUpperCase();
 }
 
-class _TrailerSection extends StatelessWidget {
-  const _TrailerSection({required this.movie});
-  final MovieDetails movie;
-
-  @override
-  Widget build(BuildContext context) {
-    final key = movie.trailerKey;
-    if (key == null || key.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: () => _openTrailer(context, key),
-        icon: const Icon(Icons.play_arrow),
-        label: const Text('Watch trailer'),
-      ),
-    );
-  }
-
-  Future<void> _openTrailer(BuildContext context, String key) async {
-    final uri = Uri.parse('https://www.youtube.com/watch?v=$key');
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the trailer.')),
-      );
-    }
-  }
-}
-
 // Community reviews block: summary + preview + buttons.
 class _CommunitySection extends StatefulWidget {
   const _CommunitySection({required this.movie});
@@ -707,7 +671,7 @@ class _CommunitySectionState extends State<_CommunitySection> {
                 RatingStars(rating: summary.average ?? 0),
                 const SizedBox(width: 8),
                 Text(
-                  '${(summary.average ?? 0).toStringAsFixed(1)} â€¢ ${summary.count} ${summary.count == 1 ? 'review' : 'reviews'}',
+                  '${(summary.average ?? 0).toStringAsFixed(1)} • ${summary.count} ${summary.count == 1 ? 'review' : 'reviews'}',
                   style: theme.textTheme.bodyMedium,
                 ),
               ],
@@ -1033,165 +997,5 @@ String? formatRuntime(int? minutes) {
   if (hours == 0) return '${mins}m';
   if (mins == 0) return '${hours}h';
   return '${hours}h ${mins}m';
-}
-
-// Where to watch section (same behavior as before, loaded with setState).
-class _WhereToWatchSection extends StatefulWidget {
-  const _WhereToWatchSection({required this.movieId});
-  final int movieId;
-
-  @override
-  State<_WhereToWatchSection> createState() => _WhereToWatchSectionState();
-}
-
-class _WhereToWatchSectionState extends State<_WhereToWatchSection> {
-  final MovieService _movieService = MovieService();
-  bool _isLoading = true;
-  Object? _error;
-  WatchProviderCountry? _data;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      final data = await _movieService.getWatchProviders(widget.movieId);
-      if (!mounted) return;
-      setState(() {
-        _data = data;
-        _isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e;
-        _isLoading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Where to watch', style: theme.textTheme.titleLarge),
-        const SizedBox(height: 12),
-        if (_isLoading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: LinearProgressIndicator(),
-          )
-        else if (_error != null)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Could not load watch providers.',
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-              TextButton(onPressed: _load, child: const Text('Retry')),
-            ],
-          )
-        else if (_data == null || !_data!.hasAnyProvider)
-          Text(
-            'No streaming info available for your region.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
-          )
-        else ...[
-          if (_data!.flatrate.isNotEmpty)
-            _ProviderGroup(title: 'Stream', providers: _data!.flatrate),
-          if (_data!.rent.isNotEmpty)
-            _ProviderGroup(title: 'Rent', providers: _data!.rent),
-          if (_data!.buy.isNotEmpty)
-            _ProviderGroup(title: 'Buy', providers: _data!.buy),
-          if (_data!.link != null) ...[
-            const SizedBox(height: 4),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => _openLink(context, _data!.link!),
-                icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('More on TMDB'),
-              ),
-            ),
-          ],
-        ],
-      ],
-    );
-  }
-
-  Future<void> _openLink(BuildContext context, String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Could not open the link.')));
-    }
-  }
-}
-
-class _ProviderGroup extends StatelessWidget {
-  const _ProviderGroup({required this.title, required this.providers});
-  final String title;
-  final List<WatchProvider> providers;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final p in providers)
-                Tooltip(
-                  message: p.providerName,
-                  child: Chip(
-                    avatar: _ProviderLogo(path: p.logoPath),
-                    label: Text(p.providerName),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProviderLogo extends StatelessWidget {
-  const _ProviderLogo({required this.path});
-  final String? path;
-
-  @override
-  Widget build(BuildContext context) {
-    if (path == null || path!.isEmpty) {
-      return const CircleAvatar(child: Icon(Icons.tv, size: 16));
-    }
-    final url = '${Constants.tmdbImageBaseUrl}${Constants.imageSizeW185}$path';
-    return CircleAvatar(
-      backgroundColor: Colors.transparent,
-      backgroundImage: NetworkImage(url),
-      onBackgroundImageError: (_, _) {},
-    );
-  }
 }
 

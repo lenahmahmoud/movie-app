@@ -6,20 +6,17 @@ This file explains what each Dart file does and how the main flows work.
 
 ### Root
 
-- `lib/main.dart` — App entry point. Initializes Firebase, loads saved theme mode, creates the global `themeModeNotifier`, and runs `MaterialApp`.
+- `lib/main.dart` — App entry point. Initializes Firebase and runs `MaterialApp` with the dark theme.
 - `lib/firebase_options.dart` — Firebase configuration generated for this project. Do not hand-edit.
-- `lib/constants.dart` — App constants (Firestore collection names, TMDB URLs/image sizes, validation limits, app version).
-- `lib/theme.dart` — Light and dark `ThemeData` and the app colors used by the UI.
-- `lib/validators.dart` — Small form validation functions (email, password, name, bio, review text, rating).
+- `lib/constants.dart` — App constants (Firestore collection names, TMDB URLs/image sizes, validation limits).
+- `lib/theme.dart` — Dark `ThemeData` and the app colors used by the UI.
+- `lib/validators.dart` — Small form validation functions (email, password, name, review text, rating).
 - `lib/errors.dart` — Turns Firebase/Dio/other errors into friendly user messages (`friendlyErrorMessage`) and a small `AppError` type.
 
 ### Models
 
 - `lib/models/movie.dart` — `Movie` and `MoviePage` models for TMDB list results, plus defensive JSON parsing helpers.
 - `lib/models/movie_details.dart` — `MovieDetails` and `CastMember` models for the movie details screen.
-- `lib/models/genre.dart` — `Genre` model used by Home/Search filters.
-- `lib/models/search_filters.dart` — Search filter/sort state (`SearchFilters`, `SearchSortBy`).
-- `lib/models/watch_provider.dart` — "Where to watch" provider models parsed from TMDB watch-provider data.
 - `lib/models/watchlist_item.dart` — `WatchlistItem` model and `WatchStatus` enum (`planned` / `watched`).
 - `lib/models/review.dart` — `Review` model and `RatingSummary` for movie reviews.
 - `lib/models/user_profile.dart` — `UserProfile` model for the Firestore user document.
@@ -27,10 +24,10 @@ This file explains what each Dart file does and how the main flows work.
 ### Services
 
 - `lib/services/auth_service.dart` — Firebase Auth actions: sign in, register, sign out, reauthenticate, delete account. Register also creates `users/{uid}` and rolls back the Auth user if profile write fails.
-- `lib/services/movie_service.dart` — TMDB API calls with Dio (trending/popular/now playing/top rated/search/discover/details/watch providers).
+- `lib/services/movie_service.dart` — TMDB API calls with Dio (trending/popular/now playing/top rated/search/details).
 - `lib/services/watchlist_service.dart` — Firestore watchlist reads/writes for the signed-in user (watch list/item, add, mark watched, set status, remove, restore).
 - `lib/services/review_service.dart` — Firestore review reads/writes (watch reviews, save/update with validation, delete, rating summary).
-- `lib/services/profile_service.dart` — Profile reads/updates and account-data deletion. Updating profile also updates review `userName` values in batches.
+- `lib/services/profile_service.dart` — Profile reads and account-data deletion.
 
 ### Screens
 
@@ -39,16 +36,15 @@ This file explains what each Dart file does and how the main flows work.
 - `lib/screens/login_screen.dart` — Login form (email/password), validation, sign-in button, link to Register.
 - `lib/screens/register_screen.dart` — Register form (name/email/password/confirm), validation, creates account.
 - `lib/screens/main_screen.dart` — Bottom `NavigationBar` + `IndexedStack` with 4 tabs (Home, Search, Watchlist, Profile).
-- `lib/screens/home_screen.dart` — Home page with genre chips, hero banner, and 4 movie sections; each section loads independently with Retry.
-- `lib/screens/search_screen.dart` — Movie search with debounce, filters, pagination, and loading/empty/error states.
-- `lib/screens/movie_details_screen.dart` — Movie details page (TMDB info, cast, trailer, where to watch, watchlist actions, community reviews).
+- `lib/screens/home_screen.dart` — Home page with a hero banner and 4 movie sections; each section loads independently with Retry.
+- `lib/screens/search_screen.dart` — Movie search with debounce, pagination, and loading/empty/error states.
+- `lib/screens/movie_details_screen.dart` — Movie details page (TMDB info, cast, watchlist actions, community reviews).
 - `lib/screens/watchlist_screen.dart` — User watchlist with Planned/Watched tabs, swipe remove, Undo, and empty states.
 - `lib/screens/write_review_screen.dart` — Write/edit review form (rating, text, spoilers, save/delete, discard confirmation).
 - `lib/screens/movie_reviews_screen.dart` — All reviews for a movie, summary header, own review first.
 - `lib/screens/my_reviews_screen.dart` — Current user's reviews list with delete actions.
-- `lib/screens/profile_screen.dart` — Profile page with avatar/stats and buttons to Edit Profile, My Reviews, Settings.
-- `lib/screens/edit_profile_screen.dart` — Edit display name/bio and save profile.
-- `lib/screens/settings_screen.dart` — Theme selection, About info, sign out, and delete-account flow.
+- `lib/screens/profile_screen.dart` — Profile page with avatar/stats and buttons to My Reviews and Settings.
+- `lib/screens/settings_screen.dart` — Sign out and delete-account flow.
 
 ### Widgets (shared)
 
@@ -59,12 +55,13 @@ This file explains what each Dart file does and how the main flows work.
 - `lib/widgets/movie_card.dart` — Movie card used in lists/grids.
 - `lib/widgets/rating_stars.dart` — Star rating display/input (0.5 steps).
 - `lib/widgets/review_card.dart` — Review card with spoiler reveal and own-review actions.
+- `lib/widgets/scroll_arrows.dart` — Overlay left/right scroll buttons for horizontal lists.
 
 ## Main flows (plain steps)
 
 ### Login flow
 
-1. `main.dart` starts Firebase, loads theme mode, and shows `CineLogApp`.
+1. `main.dart` starts Firebase and shows `CineLogApp`.
 2. `AuthGate` listens to `FirebaseAuth.authStateChanges()` with a `StreamBuilder`.
 3. If there is no signed-in user, `AuthGate` shows `LoginScreen`.
 4. User enters email/password and taps **Sign in**.
@@ -74,9 +71,9 @@ This file explains what each Dart file does and how the main flows work.
 ### Home flow
 
 1. `MainScreen` shows the Home tab inside an `IndexedStack`.
-2. `HomeScreen` loads genres and 4 movie lists from `MovieService` (TMDB) using separate state/futures.
+2. `HomeScreen` loads 4 movie lists from `MovieService` (TMDB) using separate state.
 3. Each section shows loading, data, or error with Retry independently.
-4. User can pull to refresh, filter by genre chips, and tap a movie card.
+4. User can pull to refresh and tap a movie card.
 5. Tapping a movie opens `MovieDetailsScreen` with `Navigator.push`.
 
 ### Watchlist flow

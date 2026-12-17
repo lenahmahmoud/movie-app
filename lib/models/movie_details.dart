@@ -1,5 +1,5 @@
 // Detailed movie model for the details screen.
-// Includes cast and trailer info from TMDB.
+// Includes cast info from TMDB.
 
 import 'package:cinelog/models/movie.dart';
 
@@ -49,7 +49,6 @@ class MovieDetails {
     required this.voteCount,
     required this.genres,
     required this.cast,
-    required this.trailerKey,
   });
 
   final int id;
@@ -64,7 +63,6 @@ class MovieDetails {
   final int voteCount;
   final List<String> genres;
   final List<CastMember> cast;
-  final String? trailerKey;
 
   int? get releaseYear {
     final date = releaseDate;
@@ -100,25 +98,6 @@ class MovieDetails {
       }
     }
 
-    String? trailerKey;
-    final videos = json['videos'];
-    if (videos is Map<String, dynamic>) {
-      final results = videos['results'];
-      if (results is List) {
-        for (final item in results) {
-          if (item is Map<String, dynamic>) {
-            final site = parseTmdbString(item['site']).toLowerCase();
-            final type = parseTmdbString(item['type']).toLowerCase();
-            final key = parseTmdbNullableString(item['key']);
-            if (site == 'youtube' && type == 'trailer' && key != null) {
-              trailerKey = key;
-              break;
-            }
-          }
-        }
-      }
-    }
-
     final runtimeRaw = json['runtime'];
     final runtime = runtimeRaw == null ? null : parseTmdbInt(runtimeRaw);
 
@@ -135,7 +114,6 @@ class MovieDetails {
       voteCount: parseTmdbInt(json['vote_count']),
       genres: genres,
       cast: cast,
-      trailerKey: trailerKey,
     );
   }
 
@@ -153,12 +131,6 @@ class MovieDetails {
       'vote_count': voteCount,
       'genres': genres.map((name) => {'name': name}).toList(),
       'credits': {'cast': cast.map((c) => c.toJson()).toList()},
-      'videos': {
-        'results': [
-          if (trailerKey != null)
-            {'site': 'YouTube', 'type': 'Trailer', 'key': trailerKey},
-        ],
-      },
     };
   }
 }

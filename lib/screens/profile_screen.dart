@@ -3,7 +3,6 @@
 import 'package:cinelog/models/review.dart';
 import 'package:cinelog/models/user_profile.dart';
 import 'package:cinelog/models/watchlist_item.dart';
-import 'package:cinelog/screens/edit_profile_screen.dart';
 import 'package:cinelog/screens/my_reviews_screen.dart';
 import 'package:cinelog/screens/settings_screen.dart';
 import 'package:cinelog/services/profile_service.dart';
@@ -157,18 +156,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      FilledButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const EditProfileScreen(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.edit_outlined),
-                        label: const Text('Edit profile'),
-                      ),
-                      const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: () {
                           Navigator.of(context).push(

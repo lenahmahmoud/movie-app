@@ -54,14 +54,6 @@ String? validateDisplayName(String? value) {
   return null;
 }
 
-/// Validates a biography.
-String? validateBio(String? value) {
-  final bio = (value ?? '').trim();
-  if (bio.length > Constants.bioMaxLength) {
-    return 'Bio is too long.';
-  }
-  return null;
-}
 
 /// Validates review text.
 String? validateReviewText(String? value) {
